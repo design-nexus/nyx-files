@@ -153,7 +153,8 @@ fn sandboxed() -> Option<PathBuf> {
                 .or_else(|| on_path("bwrap"))?;
             let probe = Command::new(&bwrap)
                 .args(sandbox_args())
-                .args(["--", "/bin/true"])
+                // /bin/sh, not /bin/true: NixOS has only /bin/sh (its store path is bound).
+                .args(["--", "/bin/sh", "-c", "exit 0"])
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())

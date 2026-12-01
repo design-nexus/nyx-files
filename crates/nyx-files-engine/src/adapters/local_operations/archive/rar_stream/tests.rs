@@ -183,3 +183,36 @@ fn rar_extraction_command_threads_the_password_without_leaking_it_on_argv() {
         assert!(joined.trim_end().ends_with(" --password-stdin"), "{joined}");
     }
 }
+
+#[test]
+fn the_sandbox_is_found_wherever_bubblewrap_works() {
+    // Whether bubblewrap can make namespaces here at all (a container may forbid it).
+    let Some(bwrap) = ["/usr/bin/bwrap", "/run/current-system/sw/bin/bwrap"]
+        .iter()
+        .map(PathBuf::from)
+        .find(|path| path.is_file())
+        .or_else(|| on_path("bwrap"))
+    else {
+        return;
+    };
+    let works = Command::new(&bwrap)
+        .args([
+            "--unshare-all",
+            "--ro-bind",
+            "/",
+            "/",
+            "--dev",
+            "/dev",
+            "--",
+        ])
+        .args(["/bin/sh", "-c", "exit 0"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|status| status.success());
+    if works {
+        // As on NixOS, where there is no /bin/true.
+        assert_eq!(sandboxed(), Some(bwrap));
+    }
+}
