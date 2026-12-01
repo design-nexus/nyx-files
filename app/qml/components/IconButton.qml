@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-import AscFiles
+import NyxFiles
 
 // A square, flat button holding one icon. Checked, it takes the selection colour, as the sidebar
 // toggle does.

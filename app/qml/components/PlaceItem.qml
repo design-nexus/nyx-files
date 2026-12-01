@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A place in the sidebar: icon in its section's colour, name, an optional count, and for a drive
 // a bar showing how full it is.

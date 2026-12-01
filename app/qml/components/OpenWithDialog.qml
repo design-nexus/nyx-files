@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // Every program, to open the selected files with: those that say they open such files first,
 // then the others; typing filters them. The one chosen can be made the default for the type.

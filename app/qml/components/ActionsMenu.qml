@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-import AscFiles
+import NyxFiles
 
 // The user's actions on offer for what was right-clicked, under Actions (those placed at the
 // menu's top level are put there by the window). One that can't run (a missing interpreter or

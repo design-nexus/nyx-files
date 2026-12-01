@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-import AscFiles
+import NyxFiles
 
 // A right-click menu in the Files look.
 Menu {

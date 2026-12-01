@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // One entry in a list of items from many folders (Recent, Favorites, the Trash): name, the
 // folder it is in, size, kind and the list's own time. An item that is gone is dimmed.

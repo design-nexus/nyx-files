@@ -6,7 +6,7 @@
 #include <QObject>
 #include <QStringList>
 
-/// The folders Files has opened, how often and when (`~/.local/state/asc-files/visits.json`): 10xer's
+/// The folders Files has opened, how often and when (`~/.local/state/nyx-files/visits.json`): 10xer's
 /// z (by name, then often and lately) and Z (latest first), and the folder picker's ranking.
 class Visits : public QObject {
     Q_OBJECT

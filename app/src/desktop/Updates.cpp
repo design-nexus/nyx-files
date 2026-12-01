@@ -12,7 +12,7 @@
 
 namespace {
 
-const QString Releases = QStringLiteral("https://api.github.com/repos/design-nexus/asc-files/releases?per_page=20");
+const QString Releases = QStringLiteral("https://api.github.com/repos/design-nexus/nyx-files/releases?per_page=20");
 
 struct Parsed {
     QList<int> numbers;
@@ -113,7 +113,7 @@ void Updates::check(bool force) {
     m_status = tr("Checking…");
     emit changed();
     QNetworkRequest request{QUrl(Releases)};
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("asc-files/%1").arg(current()));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("nyx-files/%1").arg(current()));
     request.setRawHeader("Accept", "application/vnd.github+json");
     request.setTransferTimeout(15000);
     QNetworkReply *reply = m_network->get(request);

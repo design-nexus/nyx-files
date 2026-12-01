@@ -28,7 +28,7 @@ QByteArray localPath(const QString &uri) {
 /// Files' own object: a later launch hands its folders to the Files already running.
 class Launcher : public QObject {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "io.github.design_nexus.ascendant.Files")
+    Q_CLASSINFO("D-Bus Interface", "io.github.design_nexus.nyx.Files")
 public:
     explicit Launcher(Windows *windows) : QObject(windows), m_windows(windows) {}
 public slots:

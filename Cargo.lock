@@ -106,75 +106,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
 
 [[package]]
-name = "asc-files-backend"
-version = "0.1.0"
-dependencies = [
- "asc-files-engine",
- "base64 0.23.1",
- "jsonschema",
- "proptest",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "asc-files-docs"
-version = "0.1.0"
-dependencies = [
- "ammonia",
- "asc-files-engine",
- "backhand",
- "base64 0.22.1",
- "calamine",
- "csv",
- "docx-rs",
- "image",
- "mermaid-svg",
- "pulldown-cmark",
- "quick-xml",
- "resvg",
- "rquickjs",
- "serde_json",
- "tempfile",
- "zip 9.8.2",
-]
-
-[[package]]
-name = "asc-files-engine"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "frizbee",
- "futures-channel",
- "futures-lite",
- "ignore",
- "libc",
- "ring",
- "rust-i18n",
- "rustix",
- "serde",
- "serde_json",
- "sevenz-rust2",
- "tar",
- "tempfile",
- "toml 1.2.3+spec-1.1.0",
- "tracing",
- "unicode-normalization",
- "unicode-segmentation",
- "zip 9.8.2",
-]
-
-[[package]]
-name = "asc-files-rar"
-version = "0.1.0"
-dependencies = [
- "tempfile",
- "unrar",
- "unrar_sys",
-]
-
-[[package]]
 name = "atoi_simd"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1621,6 +1552,75 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
+]
+
+[[package]]
+name = "nyx-files-backend"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "jsonschema",
+ "nyx-files-engine",
+ "proptest",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "nyx-files-docs"
+version = "0.1.0"
+dependencies = [
+ "ammonia",
+ "backhand",
+ "base64 0.22.1",
+ "calamine",
+ "csv",
+ "docx-rs",
+ "image",
+ "mermaid-svg",
+ "nyx-files-engine",
+ "pulldown-cmark",
+ "quick-xml",
+ "resvg",
+ "rquickjs",
+ "serde_json",
+ "tempfile",
+ "zip 9.8.2",
+]
+
+[[package]]
+name = "nyx-files-engine"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "frizbee",
+ "futures-channel",
+ "futures-lite",
+ "ignore",
+ "libc",
+ "ring",
+ "rust-i18n",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sevenz-rust2",
+ "tar",
+ "tempfile",
+ "toml 1.2.3+spec-1.1.0",
+ "tracing",
+ "unicode-normalization",
+ "unicode-segmentation",
+ "zip 9.8.2",
+]
+
+[[package]]
+name = "nyx-files-rar"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "unrar",
+ "unrar_sys",
 ]
 
 [[package]]

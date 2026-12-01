@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // Compress…: the archive's name, its format and, for ZIP and 7z, an optional password, as
 // legacy asked. The archive is made beside the first item, numbered if the name is taken.

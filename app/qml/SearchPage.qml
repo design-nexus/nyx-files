@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A search's results: where it searched (Home and the drives, or the folder it began in), how it
 // is going, and what it found, best first, each with the folder it is in.

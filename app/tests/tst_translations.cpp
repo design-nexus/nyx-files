@@ -9,7 +9,7 @@ class TestTranslations : public QObject {
 private slots:
     void englishCountsOneAndMany() {
         QTranslator english;
-        QVERIFY(english.load(QStringLiteral("asc-files_en"), QStringLiteral(ASC_FILES_QM_DIR)));
+        QVERIFY(english.load(QStringLiteral("nyx-files_en"), QStringLiteral(NYX_FILES_QM_DIR)));
         QCoreApplication::installTranslator(&english);
         QCOMPARE(QCoreApplication::translate("Operations", "Cut %n items", nullptr, 1), QStringLiteral("Cut 1 item"));
         QCOMPARE(QCoreApplication::translate("Operations", "Cut %n items", nullptr, 3), QStringLiteral("Cut 3 items"));

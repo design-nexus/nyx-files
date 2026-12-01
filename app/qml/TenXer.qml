@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // 10xer mode's keys (Ctrl+Shift+M): a keyboard-first, Yazi-style map over the folder shown. The
 // cursor moves apart from the selection's fill; v / V walk ranges; verbs act on the fill, or

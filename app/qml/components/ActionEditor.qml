@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // Makes or changes a custom action, as legacy's editor did: General (name, id, description,
 // enabled), Script (Python, Bash or a command; the recipe library for scripts) and Behavior

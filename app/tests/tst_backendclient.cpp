@@ -121,7 +121,7 @@ private slots:
     }
 
     void aMissingProgramFails() {
-        BackendClient client(QStringLiteral("/no/such/asc-files-backend"));
+        BackendClient client(QStringLiteral("/no/such/nyx-files-backend"));
         QSignalSpy failed(&client, &BackendClient::failed);
         client.start();
         QVERIFY(failed.wait(10000));

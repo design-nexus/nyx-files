@@ -10,7 +10,7 @@
 namespace {
 
 QSettings settings() {
-    return QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("asc-files"), QStringLiteral("asc-files"));
+    return QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("nyx-files"), QStringLiteral("nyx-files"));
 }
 
 } // namespace

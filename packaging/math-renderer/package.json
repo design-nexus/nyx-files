@@ -2,7 +2,7 @@
   "name": "strata-math-renderer",
   "private": true,
   "scripts": {
-    "build": "esbuild entry.js --bundle --minify --format=iife --platform=neutral --target=es2020 --outfile=../../crates/asc-files-docs/data/math-renderer.js"
+    "build": "esbuild entry.js --bundle --minify --format=iife --platform=neutral --target=es2020 --outfile=../../crates/nyx-files-docs/data/math-renderer.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

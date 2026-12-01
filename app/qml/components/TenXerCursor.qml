@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // 10xer's keyboard cursor: an outline over the row or tile it is on, apart from the selection's
 // fill. Drawn above the items, only while the mode is on.

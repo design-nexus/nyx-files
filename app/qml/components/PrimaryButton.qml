@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-import AscFiles
+import NyxFiles
 
 // A dialog's main button, in the accent colour.
 AbstractButton {

@@ -34,7 +34,7 @@ Visits::Visits(const QString &file, QObject *parent) : QObject(parent), m_file(f
 
 QString Visits::defaultFile() {
     const QString state = qEnvironmentVariable("XDG_STATE_HOME", QDir::homePath() + QStringLiteral("/.local/state"));
-    return state + QStringLiteral("/asc-files/visits.json");
+    return state + QStringLiteral("/nyx-files/visits.json");
 }
 
 void Visits::record(const QString &folder) {

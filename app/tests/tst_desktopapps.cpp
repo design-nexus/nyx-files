@@ -50,7 +50,7 @@ private slots:
         QVERIFY(!ok);
         DesktopApps::parseEntry("", "v", "[Desktop Entry]\nType=Link\nName=V\nURL=https://example.com\n", "en", &ok);
         QVERIFY(!ok);
-        DesktopApps::parseEntry("", "v", "[Desktop Entry]\nType=Application\nName=V\nExec=v\nTryExec=asc-files-no-such-program\n", "en", &ok);
+        DesktopApps::parseEntry("", "v", "[Desktop Entry]\nType=Application\nName=V\nExec=v\nTryExec=nyx-files-no-such-program\n", "en", &ok);
         QVERIFY(!ok);
     }
 
@@ -91,7 +91,7 @@ private slots:
 
     void programsAreOfferedStartedAndMadeDefault() {
         const QString apps = QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation);
-        QVERIFY(apps.contains("asc-files-test-home"));
+        QVERIFY(apps.contains("nyx-files-test-home"));
         QTemporaryDir dir;
         // A program that writes down what it was given.
         const QString script = dir.filePath("record.sh");
@@ -100,50 +100,50 @@ private slots:
         const auto entry = [](const QString &name, const QString &exec, const QString &types, const QString &extra = {}) {
             return QStringLiteral("[Desktop Entry]\nType=Application\nName=%1\nExec=%2\nMimeType=%3\n%4").arg(name, exec, types, extra).toUtf8();
         };
-        write(apps + "/asc-test-editor.desktop", entry("Asc Editor", "true %F", "text/plain;"));
-        write(apps + "/asc-test-viewer.desktop", entry("Asc Viewer", script + " %F", "text/plain;"));
-        write(apps + "/asc-test-gone.desktop", entry("Asc Gone", "true %F", "text/plain;"));
-        write(apps + "/asc-test-hidden.desktop", entry("Asc Hidden", "true %F", "text/plain;", "Hidden=true\n"));
-        write(apps + "/sub/asc-test-sub.desktop", entry("Asc C", "true %F", "text/x-csrc;"));
+        write(apps + "/nyx-test-editor.desktop", entry("Nyx Editor", "true %F", "text/plain;"));
+        write(apps + "/nyx-test-viewer.desktop", entry("Nyx Viewer", script + " %F", "text/plain;"));
+        write(apps + "/nyx-test-gone.desktop", entry("Nyx Gone", "true %F", "text/plain;"));
+        write(apps + "/nyx-test-hidden.desktop", entry("Nyx Hidden", "true %F", "text/plain;", "Hidden=true\n"));
+        write(apps + "/sub/nyx-test-sub.desktop", entry("Nyx C", "true %F", "text/x-csrc;"));
         write(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/mimeapps.list",
-              "[Default Applications]\ntext/plain=asc-test-editor.desktop\n\n[Removed Associations]\ntext/plain=asc-test-gone.desktop\n");
+              "[Default Applications]\ntext/plain=nyx-test-editor.desktop\n\n[Removed Associations]\ntext/plain=nyx-test-gone.desktop\n");
         write(dir.filePath("notes.txt"), "hello\n");
         write(dir.filePath("main.c"), "#include <stdio.h>\nint main(void) { return 0; }\n");
 
         DesktopApps desktop;
         const QVariantList forText = desktop.appsFor({dir.filePath("notes.txt")});
         QVERIFY(!forText.isEmpty());
-        QCOMPARE(forText.first().toMap().value("id").toString(), QStringLiteral("asc-test-editor.desktop"));
+        QCOMPARE(forText.first().toMap().value("id").toString(), QStringLiteral("nyx-test-editor.desktop"));
         QVERIFY(forText.first().toMap().value("isDefault").toBool());
-        QVERIFY(ids(forText).contains("asc-test-viewer.desktop"));
-        QVERIFY(!ids(forText).contains("asc-test-gone.desktop"));
-        QVERIFY(!ids(forText).contains("asc-test-hidden.desktop"));
-        QVERIFY(!ids(forText).contains("sub-asc-test-sub.desktop"));
+        QVERIFY(ids(forText).contains("nyx-test-viewer.desktop"));
+        QVERIFY(!ids(forText).contains("nyx-test-gone.desktop"));
+        QVERIFY(!ids(forText).contains("nyx-test-hidden.desktop"));
+        QVERIFY(!ids(forText).contains("sub-nyx-test-sub.desktop"));
         QCOMPARE(desktop.appsFor({dir.filePath("notes.txt")}, 1).size(), 1);
         // A C file is a text file too; its own program is named by the folder it is in.
         const QStringList forC = ids(desktop.appsFor({dir.filePath("main.c")}));
-        QVERIFY2(forC.contains("sub-asc-test-sub.desktop"), qPrintable(forC.join(", ")));
-        QVERIFY(forC.contains("asc-test-viewer.desktop"));
+        QVERIFY2(forC.contains("sub-nyx-test-sub.desktop"), qPrintable(forC.join(", ")));
+        QVERIFY(forC.contains("nyx-test-viewer.desktop"));
         // Both: only what opens both.
         const QStringList forBoth = ids(desktop.appsFor({dir.filePath("notes.txt"), dir.filePath("main.c")}));
-        QVERIFY(forBoth.contains("asc-test-viewer.desktop"));
-        QVERIFY(!forBoth.contains("sub-asc-test-sub.desktop"));
-        QVERIFY(ids(desktop.otherApps({dir.filePath("notes.txt")})).contains("sub-asc-test-sub.desktop"));
-        QVERIFY(!ids(desktop.otherApps({dir.filePath("notes.txt")})).contains("asc-test-editor.desktop"));
+        QVERIFY(forBoth.contains("nyx-test-viewer.desktop"));
+        QVERIFY(!forBoth.contains("sub-nyx-test-sub.desktop"));
+        QVERIFY(ids(desktop.otherApps({dir.filePath("notes.txt")})).contains("sub-nyx-test-sub.desktop"));
+        QVERIFY(!ids(desktop.otherApps({dir.filePath("notes.txt")})).contains("nyx-test-editor.desktop"));
 
         // Started on the files.
-        QCOMPARE(desktop.launch("asc-test-viewer.desktop", {dir.filePath("notes.txt"), dir.filePath("main.c")}), QString());
+        QCOMPARE(desktop.launch("nyx-test-viewer.desktop", {dir.filePath("notes.txt"), dir.filePath("main.c")}), QString());
         QTRY_VERIFY_WITH_TIMEOUT(QFileInfo(dir.filePath("given")).size() > 0, 5000);
         QFile given(dir.filePath("given"));
         QVERIFY(given.open(QIODevice::ReadOnly));
         QCOMPARE(QString::fromUtf8(given.readAll()), dir.filePath("notes.txt") + "\n" + dir.filePath("main.c") + "\n");
-        QVERIFY(!desktop.launch("asc-test-nothing.desktop", {}).isEmpty());
+        QVERIFY(!desktop.launch("nyx-test-nothing.desktop", {}).isEmpty());
 
         // Made the default for text.
-        QVERIFY(desktop.setDefault("asc-test-viewer.desktop", {dir.filePath("notes.txt")}));
+        QVERIFY(desktop.setDefault("nyx-test-viewer.desktop", {dir.filePath("notes.txt")}));
         const QVariantList after = desktop.appsFor({dir.filePath("notes.txt")});
-        QCOMPARE(after.first().toMap().value("id").toString(), QStringLiteral("asc-test-viewer.desktop"));
-        QVERIFY(ids(after).contains("asc-test-editor.desktop"));
+        QCOMPARE(after.first().toMap().value("id").toString(), QStringLiteral("nyx-test-viewer.desktop"));
+        QVERIFY(ids(after).contains("nyx-test-editor.desktop"));
         QCOMPARE(desktop.typesText({dir.filePath("notes.txt")}), QMimeDatabase().mimeTypeForName("text/plain").comment());
     }
 };

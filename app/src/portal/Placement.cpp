@@ -34,9 +34,9 @@ std::optional<QByteArray> hyprlandSocket() {
 
 QList<QByteArray> centeringCommands() {
     const QByteArray klass = QByteArray("^") + QByteArray(ChooserClass).replace(".", "[.]") + "$";
-    const QByteArray match = "keyword windowrule[asc-files-chooser-center]:match:class " + klass;
-    return {"/eval hl.window_rule({name='asc-files-chooser-center',match={class='" + klass + "'},center=true})", "/" + match,
-            "[[BATCH]] " + match + ";keyword windowrule[asc-files-chooser-center]:center on"};
+    const QByteArray match = "keyword windowrule[nyx-files-chooser-center]:match:class " + klass;
+    return {"/eval hl.window_rule({name='nyx-files-chooser-center',match={class='" + klass + "'},center=true})", "/" + match,
+            "[[BATCH]] " + match + ";keyword windowrule[nyx-files-chooser-center]:center on"};
 }
 
 std::optional<QByteArray> exchange(const QByteArray &socket, const QByteArray &command, qint64 maxReply,

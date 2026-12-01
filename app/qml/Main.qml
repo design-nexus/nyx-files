@@ -5,8 +5,8 @@ import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Dialogs
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // The Files window in its current layout: header across the top, the sidebar of places, and the
 // rounded content panel holding the tab row and the folder.
@@ -336,7 +336,7 @@ ApplicationWindow {
                                 id: drop
                                 anchors.fill: parent
                                 enabled: placeRow.movable
-                                keys: ["asc-files-place"]
+                                keys: ["nyx-files-place"]
                                 onDropped: (event) => window.places.moveFolder(event.source.key, placeRow.model.key)
                             }
                             // Files dropped on a folder or drive go there.
@@ -1238,7 +1238,7 @@ ApplicationWindow {
         border.color: Theme.selectionEdge
         opacity: 0.92
         Drag.active: visible
-        Drag.keys: ["asc-files-place"]
+        Drag.keys: ["nyx-files-place"]
         Drag.hotSpot.x: 20
         Drag.hotSpot.y: height / 2
         Text {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 
-import AscFiles
+import NyxFiles
 
 // A count beside a place. Emphasised, it is a pill in the selection colour, as new downloads are.
 Rectangle {

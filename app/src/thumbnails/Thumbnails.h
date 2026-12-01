@@ -9,11 +9,11 @@
 /// Thumbnails, by the freedesktop.org Thumbnail Managing Standard: a thumbnail is a PNG named by
 /// the MD5 of the file's URI in `$XDG_CACHE_HOME/thumbnails/{normal,large}`, carrying the file's
 /// URI and modified time, so one made by any program is used by every other and a changed file
-/// gets a new one. A file that could not be read is noted under `fail/asc-files` and not tried
+/// gets a new one. A file that could not be read is noted under `fail/nyx-files` and not tried
 /// again until it changes.
 ///
 /// Files makes thumbnails of images Qt can read, from local files up to 64 MB, off the window's
-/// thread, decoding them in the sandbox (asc-files-render under bubblewrap).
+/// thread, decoding them in the sandbox (nyx-files-render under bubblewrap).
 namespace Thumbnails {
 
 /// The largest file Files reads to make a thumbnail.

@@ -144,10 +144,10 @@ private slots:
         QCOMPARE(recent, (QStringList{"9", "8", "7", "6", "5", "4"}));
     }
 
-    // By hand (ASC_FILES_LIVE_DISKS=1): what the real UDisks2 shows, and the sidebar's rows.
+    // By hand (NYX_FILES_LIVE_DISKS=1): what the real UDisks2 shows, and the sidebar's rows.
     void whatTheSystemShows() {
-        if (qEnvironmentVariable("ASC_FILES_LIVE_DISKS") != QLatin1String("1")) {
-            QSKIP("set ASC_FILES_LIVE_DISKS=1 to read the system's drives");
+        if (qEnvironmentVariable("NYX_FILES_LIVE_DISKS") != QLatin1String("1")) {
+            QSKIP("set NYX_FILES_LIVE_DISKS=1 to read the system's drives");
         }
         Disks disks;
         QSignalSpy changed(&disks, &Disks::changed);
@@ -168,7 +168,7 @@ private slots:
             }
         };
         show();
-        const QString device = qEnvironmentVariable("ASC_FILES_LIVE_DEVICE");
+        const QString device = qEnvironmentVariable("NYX_FILES_LIVE_DEVICE");
         if (!device.isEmpty()) {
             for (const Volume &volume : disks.volumes()) {
                 if (volume.device == device) {

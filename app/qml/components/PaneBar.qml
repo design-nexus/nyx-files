@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A Dual Pane pane's name: its folder, marked while it is the pane in use (the crumbs, menus
 // and F5/F6 go by that one).

@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // What the preview drawer shows, the same in its Popup and Panel styles: the item's name, then
 // its picture, page, text or rendered Markdown, then its details.

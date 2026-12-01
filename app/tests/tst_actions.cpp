@@ -35,8 +35,8 @@ private slots:
     void initTestCase() { TestSupport::requirePrivateHome(); }
 
     void actionsAreOfferedRunAndEdited() {
-        const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/asc-files/actions/count";
-        QVERIFY(folder.contains("asc-files-test-home"));
+        const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/nyx-files/actions/count";
+        QVERIFY(folder.contains("nyx-files-test-home"));
         QDir(folder).removeRecursively();
         BackendClient backend(TestSupport::backend());
         ActionsModel actions(&backend);

@@ -4,8 +4,8 @@
 set -euo pipefail
 shopt -s inherit_errexit
 cd "$(dirname "$0")/.."
-version=$(sed -n 's/^Version: *//p' packaging/rpm/asc-files.spec)
-name=asc-files-$version
+version=$(sed -n 's/^Version: *//p' packaging/rpm/nyx-files.spec)
+name=nyx-files-$version
 dist=$PWD/dist
 rm -rf "$dist"
 mkdir -p "$dist/sources"
@@ -16,7 +16,7 @@ git archive --format=tar HEAD | tar -x -C "$work"
 (cd "$work" && cargo vendor --locked --versioned-dirs vendor >/dev/null)
 # Unpacked inside the source folder (%autosetup -a 1).
 tar -C "$work" -czf "$dist/sources/$name-vendor.tar.gz" vendor
-rpmbuild -ba packaging/rpm/asc-files.spec \
+rpmbuild -ba packaging/rpm/nyx-files.spec \
     --define "_sourcedir $dist/sources" \
     --define "_topdir $dist/rpmbuild"
 find "$dist/rpmbuild/RPMS" "$dist/rpmbuild/SRPMS" -name '*.rpm' -exec mv {} "$dist" \;

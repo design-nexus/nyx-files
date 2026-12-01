@@ -44,7 +44,7 @@ const QString TrashIcon = QStringLiteral("M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.7 9h5
 constexpr int DrivePollMs = 5000;
 
 QSettings settings() {
-    return QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("asc-files"), QStringLiteral("asc-files"));
+    return QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("nyx-files"), QStringLiteral("nyx-files"));
 }
 
 /// Mounts a user plugs in or mounts by hand; system mounts (/boot, /nix/store, …) stay hidden.

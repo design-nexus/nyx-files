@@ -4,7 +4,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
 
-import AscFiles
+import NyxFiles
 
 // 10xer's folder peek: what a folder holds, shown beside it without going in. It never takes the
 // keyboard; i again, Esc or moving the cursor closes it.

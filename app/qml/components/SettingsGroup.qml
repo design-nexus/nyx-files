@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A titled card of settings.
 ColumnLayout {

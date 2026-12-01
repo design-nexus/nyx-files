@@ -10,7 +10,7 @@ class TestCustomizations : public QObject {
 private slots:
     void initTestCase() {
         TestSupport::requirePrivateHome();
-        QVERIFY(Customizations::filePath().contains("asc-files-test-home"));
+        QVERIFY(Customizations::filePath().contains("nyx-files-test-home"));
     }
 
     void choicesAreKeptAndChecked() {

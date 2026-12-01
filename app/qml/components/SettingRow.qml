@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // One setting: what it is and what it does, with its control at the end.
 Item {

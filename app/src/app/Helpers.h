@@ -7,10 +7,10 @@
 
 namespace Helpers {
 
-/// `name` where an installed Files keeps its helpers (`/usr/libexec/asc-files`), when it is there.
+/// `name` where an installed Files keeps its helpers (`/usr/libexec/nyx-files`), when it is there.
 inline QString installed(const QString &name) {
-#ifdef ASC_FILES_LIBEXEC_DIR
-    const QString path = QDir(QStringLiteral(ASC_FILES_LIBEXEC_DIR)).filePath(name);
+#ifdef NYX_FILES_LIBEXEC_DIR
+    const QString path = QDir(QStringLiteral(NYX_FILES_LIBEXEC_DIR)).filePath(name);
     if (QFileInfo(path).isExecutable()) {
         return QFileInfo(path).canonicalFilePath();
     }

@@ -133,9 +133,9 @@ text = {"type": "string", "minLength": 1}
 bytes_form = obj({"bytes": {"type": "string", "contentEncoding": "base64"}}, {"display": STR})
 schema = {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://github.com/design-nexus/asc-files/blob/main/docs/protocol.schema.json",
+ "$id": "https://github.com/design-nexus/nyx-files/blob/main/docs/protocol.schema.json",
  "title": "Files backend protocol, version 2",
- "description": "Every message asc-files-backend sends and accepts. Requests are {jsonrpc, id, method, params}; a method's params and result are under $defs/methods, a notification's params under $defs/notifications. See PROTOCOL.md.",
+ "description": "Every message nyx-files-backend sends and accepts. Requests are {jsonrpc, id, method, params}; a method's params and result are under $defs/methods, a notification's params under $defs/notifications. See PROTOCOL.md.",
  "$defs": {
   "path": {"description": "Absolute in requests. A string when UTF-8, else its bytes in base64 (with display text when sent by the backend).", "oneOf": [text, bytes_form]},
   "name": {"description": "One name within a folder: no '/', not '.' or '..'.", "oneOf": [text, bytes_form]},

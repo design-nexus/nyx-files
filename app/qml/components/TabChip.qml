@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A tab in the content panel's tab row; the current one sits on the raised surface with its
 // close button.

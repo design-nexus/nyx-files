@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A locked archive's password, asked when extracting it needs one, and again when the one given
 // was wrong. The password goes to that extraction only; nothing keeps it.

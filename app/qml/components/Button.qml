@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A labelled button on the field surface, with an optional leading icon and menu chevron, as
 // the New button is.

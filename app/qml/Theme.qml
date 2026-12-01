@@ -3,7 +3,7 @@ pragma Singleton
 
 import QtQuick
 
-import AscFiles.System
+import NyxFiles.System
 
 // The look of Files, as tokens, taken from the Nyx system theme (SystemTheme follows it live):
 // switching the theme, its accent, the text size or the density in Settings reaches Files at

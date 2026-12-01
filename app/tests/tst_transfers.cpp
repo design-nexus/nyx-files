@@ -103,7 +103,7 @@ private slots:
 
     void aDropOntoAnotherDriveAsksAsSettingsSay() {
         // Another drive: a memory folder, when it is one.
-        QTemporaryDir other(QStringLiteral("/dev/shm/asc-files-test-XXXXXX"));
+        QTemporaryDir other(QStringLiteral("/dev/shm/nyx-files-test-XXXXXX"));
         QTemporaryDir dir;
         if (!other.isValid() || QStorageInfo(other.path()).device() == QStorageInfo(dir.path()).device()) {
             QSKIP("No second drive to drop onto.");

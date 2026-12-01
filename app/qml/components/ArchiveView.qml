@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // An archive's contents in the preview, browsed folder by folder as legacy's were: its path as
 // crumbs from "Contents", what the folder holds (folders first, as the reader sorted them), and a

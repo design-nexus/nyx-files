@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // A folder, in the view the tab has chosen for it: List (columns you can sort by), Icons,
 // Columns, Compact List or Gallery (Dual Pane is two of these). Clicks select (Ctrl adds or

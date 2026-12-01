@@ -6,7 +6,7 @@
 #include <QStringList>
 
 /// What each folder was last shown as, as legacy Files kept it: its view (List, Icons, Columns)
-/// and its sort, by the folder's path, in `$XDG_CONFIG_HOME/asc-files/folder-views.json`. The
+/// and its sort, by the folder's path, in `$XDG_CONFIG_HOME/nyx-files/folder-views.json`. The
 /// folders used least lately are forgotten past a bound. A folder never set takes the default
 /// sort (Settings › Browsing), and the view the tab is in.
 class FolderViews {

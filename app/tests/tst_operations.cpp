@@ -183,7 +183,7 @@ private slots:
 
     void originalsLeftBesideAFolderArePutBack() {
         QTemporaryDir dir;
-        const QString container = dir.filePath(".asc-files-originals-0123abcd-4567-89ab-cdef-0123456789ab");
+        const QString container = dir.filePath(".nyx-files-originals-0123abcd-4567-89ab-cdef-0123456789ab");
         QDir().mkdir(container);
         write(container + "/song.flac", "old");
         write(dir.filePath("song.flac"), "new");

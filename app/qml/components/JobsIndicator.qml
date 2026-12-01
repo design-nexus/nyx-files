@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // Running operations and the user's actions, in the footer: a small bar while any runs, and on
 // a click the list of them, each with its progress and a way to stop it, and how finished ones

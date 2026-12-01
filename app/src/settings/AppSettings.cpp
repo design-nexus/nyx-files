@@ -46,7 +46,7 @@ QString absolute(const QDateTime &when, const QString &format) {
 } // namespace
 
 AppSettings::AppSettings()
-    : m_settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("asc-files"), QStringLiteral("asc-files")) {}
+    : m_settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("nyx-files"), QStringLiteral("nyx-files")) {}
 
 AppSettings &AppSettings::shared() {
     static AppSettings settings;
@@ -54,7 +54,7 @@ AppSettings &AppSettings::shared() {
 }
 
 void AppSettings::registerType() {
-    qmlRegisterSingletonType<AppSettings>("AscFiles.System", 1, 0, "AppSettings", [](QQmlEngine *, QJSEngine *) {
+    qmlRegisterSingletonType<AppSettings>("NyxFiles.System", 1, 0, "AppSettings", [](QQmlEngine *, QJSEngine *) {
         AppSettings *settings = &shared();
         // Shared by every engine; none owns it.
         QQmlEngine::setObjectOwnership(settings, QQmlEngine::CppOwnership);
@@ -292,8 +292,8 @@ QString AppSettings::fullDate(const QDateTime &when) {
 }
 
 QVariantMap AppSettings::about() const {
-    return {{QStringLiteral("version"), QStringLiteral(ASC_FILES_VERSION)},
-            {QStringLiteral("commit"), QStringLiteral(ASC_FILES_COMMIT)},
+    return {{QStringLiteral("version"), QStringLiteral(NYX_FILES_VERSION)},
+            {QStringLiteral("commit"), QStringLiteral(NYX_FILES_COMMIT)},
             {QStringLiteral("qt"), QString::fromLatin1(qVersion())},
             {QStringLiteral("sandbox"), Sandbox::sandboxed() ? tr("Isolated (bubblewrap) with limits") : tr("Limits only (bubblewrap unavailable)")},
             {QStringLiteral("settingsFile"), m_settings.fileName()}};

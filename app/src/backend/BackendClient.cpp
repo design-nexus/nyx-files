@@ -50,19 +50,19 @@ BackendClient::~BackendClient() {
 }
 
 QString BackendClient::defaultProgram() {
-    const QString fromEnvironment = qEnvironmentVariable("ASC_FILES_BACKEND");
+    const QString fromEnvironment = qEnvironmentVariable("NYX_FILES_BACKEND");
     if (!fromEnvironment.isEmpty()) {
         return fromEnvironment;
     }
-    const QString beside = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("asc-files-backend"));
+    const QString beside = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("nyx-files-backend"));
     if (QFileInfo(beside).isExecutable()) {
         return beside;
     }
-    if (const QString installed = Helpers::installed(QStringLiteral("asc-files-backend")); !installed.isEmpty()) {
+    if (const QString installed = Helpers::installed(QStringLiteral("nyx-files-backend")); !installed.isEmpty()) {
         return installed;
     }
-    const QString onPath = QStandardPaths::findExecutable(QStringLiteral("asc-files-backend"));
-    return onPath.isEmpty() ? QStringLiteral("asc-files-backend") : onPath;
+    const QString onPath = QStandardPaths::findExecutable(QStringLiteral("nyx-files-backend"));
+    return onPath.isEmpty() ? QStringLiteral("nyx-files-backend") : onPath;
 }
 
 void BackendClient::start() {
@@ -80,7 +80,7 @@ void BackendClient::launch() {
     connect(m_process, &QProcess::readyReadStandardOutput, this, &BackendClient::readLines);
     connect(m_process, &QProcess::readyReadStandardError, this, [process = m_process] {
         for (const QByteArray &line : process->readAllStandardError().trimmed().split('\n')) {
-            qWarning().noquote() << "asc-files-backend:" << QString::fromUtf8(line);
+            qWarning().noquote() << "nyx-files-backend:" << QString::fromUtf8(line);
         }
     });
     connect(m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
@@ -168,7 +168,7 @@ void BackendClient::readLines() {
         QJsonParseError parseError;
         const QJsonObject message = QJsonDocument::fromJson(line, &parseError).object();
         if (parseError.error != QJsonParseError::NoError) {
-            qWarning() << "asc-files-backend sent a line that is not JSON:" << parseError.errorString();
+            qWarning() << "nyx-files-backend sent a line that is not JSON:" << parseError.errorString();
             continue;
         }
         const QJsonValue id = message.value(QStringLiteral("id"));

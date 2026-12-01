@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A short message at the foot of the window, for something refused or done; it goes after a
 // while, or when clicked.

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-//! asc-files-render: decodes one image, or a frame of one video, for Files, inside the sandbox
+//! nyx-files-render: decodes one image, or a frame of one video, for Files, inside the sandbox
 //! Files runs it in, and writes it out as a PNG no larger than asked. Untrusted decoders never
 //! run in the app.
 //!
-//!     asc-files-render image <file> <max-pixels-per-side>
-//!     asc-files-render video <file> <max-pixels-per-side>   (a frame a tenth of the way in, or an
+//!     nyx-files-render image <file> <max-pixels-per-side>
+//!     nyx-files-render video <file> <max-pixels-per-side>   (a frame a tenth of the way in, or an
 //!                                                          audio file's cover)
 
 #include <QBuffer>
@@ -106,7 +106,7 @@ int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     const QStringList args = app.arguments();
     if (args.size() != 4 || (args.at(1) != QLatin1String("image") && args.at(1) != QLatin1String("video"))) {
-        std::fputs("usage: asc-files-render image|video <file> <max>\n", stderr);
+        std::fputs("usage: nyx-files-render image|video <file> <max>\n", stderr);
         return 2;
     }
     const int max = qBound(16, args.at(3).toInt(), 4096);

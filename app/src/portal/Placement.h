@@ -14,7 +14,7 @@
 namespace Portal::Placement {
 
 /// The chooser's window class (Wayland app ID), its own so a rule matches only it.
-inline constexpr char ChooserClass[] = "asc-files-chooser";
+inline constexpr char ChooserClass[] = "nyx-files-chooser";
 inline constexpr std::chrono::milliseconds QueryTimeout{100};
 inline constexpr qint64 MaxReplyBytes = 1024 * 1024;
 inline constexpr qint64 MaxCommandReplyBytes = 8192;

@@ -79,7 +79,7 @@ QQuickWindow *Windows::openWith(const QStringList &asked, const QVariantMap &ext
     initial.insert(QStringLiteral("properties"), QVariant::fromValue(properties));
     initial.insert(extra);
 
-    QQmlComponent component(m_engine, QStringLiteral("AscFiles"), QStringLiteral("Main"));
+    QQmlComponent component(m_engine, QStringLiteral("NyxFiles"), QStringLiteral("Main"));
     QObject *made = component.createWithInitialProperties(initial);
     auto *window = qobject_cast<QQuickWindow *>(made);
     if (!window) {

@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // The paste's conflict prompt: one clash at a time, the item already there beside the one
 // coming, and what to do: replace it (the one there goes to the Trash), keep both (the new one

@@ -737,7 +737,7 @@ void FolderModel::takeLeftovers(const QJsonValue &names) {
     for (const QJsonValue &name : names.toArray()) {
         const QByteArray raw = Wire::decode(name);
         // Probes are only swept (the backend removes old empty ones); originals are offered back.
-        if (raw.startsWith(".asc-files-probe-")) {
+        if (raw.startsWith(".nyx-files-probe-")) {
             probes.append(name);
         } else if (!raw.isEmpty()) {
             originals.append(raw);

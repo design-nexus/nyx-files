@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 
-import AscFiles
+import NyxFiles
 
 // Selection by dragging a box from empty space in a view. A press on an entry goes to the entry;
 // a press anywhere else starts the box, and the view is asked which rows the box covers as it

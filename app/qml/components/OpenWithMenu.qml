@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-import AscFiles
+import NyxFiles
 
 // Open With, as a submenu: the default program first, then others that open such files, then
 // every program in a dialog.

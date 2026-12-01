@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // The file chooser's bar, below the folder, when another program asked Files to choose: the name
 // to save under, the caller's choices, the filter, and the buttons that answer.

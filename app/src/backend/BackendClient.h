@@ -25,7 +25,7 @@ struct BackendError {
     static constexpr int Stopped = -32000;
 };
 
-/// Runs `asc-files-backend` and speaks its protocol (version 2): JSON-RPC 2.0, one message per
+/// Runs `nyx-files-backend` and speaks its protocol (version 2): JSON-RPC 2.0, one message per
 /// line on stdin and stdout. Replies are matched by id, whatever order they come in.
 ///
 /// If the process dies, every call waiting on it fails with BackendError::Stopped and the process
@@ -54,7 +54,7 @@ public:
     /// The running process's id, or 0 (for tests that stop it).
     qint64 processId() const { return m_process ? m_process->processId() : 0; }
 
-    /// The backend binary to run: `ASC_FILES_BACKEND`, else `asc-files-backend` beside this
+    /// The backend binary to run: `NYX_FILES_BACKEND`, else `nyx-files-backend` beside this
     /// program, else the one on PATH.
     static QString defaultProgram();
 

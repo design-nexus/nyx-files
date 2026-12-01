@@ -64,11 +64,12 @@ private slots:
         QTRY_COMPARE(recent.rowCount(), 0);
     }
 
-    void favoritesAreKeptAndLegacyOnesTaken() {
+    void favoritesAreKeptAndSharedWithLegacy() {
         QTemporaryDir dir;
         write(dir.filePath("starred.txt"), "s");
-        QFile::remove(FavoritesModel::filePath());
+        // Legacy Files keeps its favorites in the same file.
         const QString legacy = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/nyx-files/favorites";
+        QCOMPARE(FavoritesModel::filePath(), legacy);
         write(legacy, QUrl::fromLocalFile(dir.path()).toEncoded() + "\nsftp://host/far\n");
         {
             FavoritesModel favorites;
@@ -84,11 +85,10 @@ private slots:
         QCOMPARE(again.rowCount(), 2);
         again.remove(dir.path());
         QCOMPARE(column(again, ItemListModel::PathRole), QStringList{dir.filePath("starred.txt")});
-        // Legacy's own file is left as it was.
+        // The place on a share, which only legacy shows, stays through adds and removes.
         QFile legacyFile(legacy);
         QVERIFY(legacyFile.open(QIODevice::ReadOnly));
         QVERIFY(legacyFile.readAll().contains("sftp://host/far"));
-        QFile::remove(FavoritesModel::filePath());
         QFile::remove(legacy);
     }
 

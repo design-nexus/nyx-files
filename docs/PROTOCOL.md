@@ -1,6 +1,6 @@
 # Backend protocol (version 2)
 
-`asc-files-backend` speaks JSON-RPC 2.0 on stdin and stdout, one message per line. stdout carries only protocol
+`nyx-files-backend` speaks JSON-RPC 2.0 on stdin and stdout, one message per line. stdout carries only protocol
 lines; diagnostics go to stderr. Replies may arrive out of order (a listing answers on its own thread), so match
 them by `id`. Every message, and each method's params and result, is described by
 [`protocol.schema.json`](protocol.schema.json) (JSON Schema 2020-12); the backend's tests check every message they
@@ -162,7 +162,7 @@ Items may also take `name` (the name a conflict prompt offered; one plain name),
 
 The user's own scripts and programs for the item menus, as legacy Files had them (its `docs/custom-actions.md`
 holds the contract scripts see: manifest, environment, progress file, Python helper). Actions live in
-`$XDG_CONFIG_HOME/asc-files/actions`, one folder each with `action.toml` and its script.
+`$XDG_CONFIG_HOME/nyx-files/actions`, one folder each with `action.toml` and its script.
 
 `actions.list` gives every action `{id, name, description, icon, enabled, menu, runtime, mode, confirm, available,
 reason}` (`reason` says why one that can't run can't: a missing interpreter or program) and the folders that
@@ -250,7 +250,7 @@ is unchanged (an edited file or a folder with something in it is left, in `left`
 
 ## Undo
 
-One history per session, shared by every Files process (`$XDG_RUNTIME_DIR/asc-files/undo-journal`), 50 entries deep.
+One history per session, shared by every Files process (`$XDG_RUNTIME_DIR/nyx-files/undo-journal`), 50 entries deep.
 Every batch is filed when it finishes, even a cancelled or partly failed one. A merge is filed item by item:
 what it copied in and what it replaced; the folder merged into is never undone.
 
@@ -288,8 +288,8 @@ not list the `undo` capability.
 ## Leftovers
 
 An operation cut off part way (a crash, an unplugged drive) can leave hidden entries beside its target:
-`.asc-files-originals-*` and `.asc-files-merge-originals-*` folders holding originals a replace or merge set
-aside, `.asc-files-copy-*` copies that never finished, and `.asc-files-probe-*` tests of what a drive can do.
+`.nyx-files-originals-*` and `.nyx-files-merge-originals-*` folders holding originals a replace or merge set
+aside, `.nyx-files-copy-*` copies that never finished, and `.nyx-files-probe-*` tests of what a drive can do.
 A listing shows them like any hidden entry; these let a client say what one holds and put originals back.
 Each runs on a thread of its own, since it may wait on a share.
 

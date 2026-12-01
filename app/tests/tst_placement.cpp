@@ -146,14 +146,14 @@ private slots:
 
     void luaCenteringRuleIsNamedAndMatchesOnlyChooserWindows() {
         QTemporaryDir dir;
-        QVERIFY(QByteArray(ChooserClass) != "asc-files");
+        QVERIFY(QByteArray(ChooserClass) != "nyx-files");
         QList<QByteArray> first;
         for (int round = 0; round < 2; ++round) {
             const QByteArray path = QFile::encodeName(dir.filePath(QStringLiteral("l%1.sock").arg(round)));
             FakeCompositor compositor(path, {"ok"}, 0ms);
             QVERIFY(installCenteringRule(path, 2s));
             const QList<QByteArray> received = compositor.received();
-            QCOMPARE(received, QList<QByteArray>{"/eval hl.window_rule({name='asc-files-chooser-center',match={class='^asc-files-chooser$'},center=true})"});
+            QCOMPARE(received, QList<QByteArray>{"/eval hl.window_rule({name='nyx-files-chooser-center',match={class='^nyx-files-chooser$'},center=true})"});
             if (round == 1) {
                 QCOMPARE(received, first);
             }
@@ -170,9 +170,9 @@ private slots:
             QVERIFY(installCenteringRule(path, 2s));
             const QList<QByteArray> received = compositor.received();
             QCOMPARE(received, centeringCommands());
-            QCOMPARE(received[1], QByteArray("/keyword windowrule[asc-files-chooser-center]:match:class ^asc-files-chooser$"));
-            QCOMPARE(received[2], QByteArray("[[BATCH]] keyword windowrule[asc-files-chooser-center]:match:class ^asc-files-chooser$;"
-                                             "keyword windowrule[asc-files-chooser-center]:center on"));
+            QCOMPARE(received[1], QByteArray("/keyword windowrule[nyx-files-chooser-center]:match:class ^nyx-files-chooser$"));
+            QCOMPARE(received[2], QByteArray("[[BATCH]] keyword windowrule[nyx-files-chooser-center]:match:class ^nyx-files-chooser$;"
+                                             "keyword windowrule[nyx-files-chooser-center]:center on"));
         }
     }
 

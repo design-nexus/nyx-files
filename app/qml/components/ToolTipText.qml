@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-import AscFiles
+import NyxFiles
 
 // A small tooltip in the Files look, for text that a hover reveals (a symbolic mode, say).
 ToolTip {

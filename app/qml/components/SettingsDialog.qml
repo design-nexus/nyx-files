@@ -4,8 +4,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // Settings: legacy Files' pages, in a card over the window. Every setting applies at once and
 // is kept; none needs a restart. Settings of features Files doesn't have yet come with them.

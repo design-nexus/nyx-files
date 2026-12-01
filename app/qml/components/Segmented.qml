@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-import AscFiles
+import NyxFiles
 
 // One choice of a few, side by side: `options` is `[{label, value}]`; `value` is the one chosen.
 Rectangle {

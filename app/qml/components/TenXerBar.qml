@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // The footer under the files: the folder's count, and in 10xer mode what the keys are doing: a
 // message, a range being walked, the chord armed (its second keys listed above it), and the

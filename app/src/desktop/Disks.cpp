@@ -157,7 +157,7 @@ Volume Disks::volumeAt(const QString &path) const {
 namespace {
 
 QSettings sendToSettings() {
-    return QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("asc-files"), QStringLiteral("send-to"));
+    return QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("nyx-files"), QStringLiteral("send-to"));
 }
 
 /// Which drive a volume is to Send to: its filesystem's UUID, else its device.

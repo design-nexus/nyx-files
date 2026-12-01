@@ -8,7 +8,7 @@
 
 /// Folders' and files' own colours and icons, as legacy's Customize gave them: one of seven
 /// colours or any (`#rrggbb`), and one of sixteen icons or an emoji. Kept by path in
-/// `$XDG_CONFIG_HOME/asc-files/customized.json`; an item renamed or moved leaves its choice
+/// `$XDG_CONFIG_HOME/nyx-files/customized.json`; an item renamed or moved leaves its choice
 /// behind, as legacy's did. One is shared by the app.
 class Customizations : public QObject {
     Q_OBJECT
@@ -18,7 +18,7 @@ class Customizations : public QObject {
     Q_PROPERTY(QVariantList icons READ icons CONSTANT)
 public:
     static Customizations &shared();
-    /// Makes it the `Customizations` singleton of `import AscFiles.System`.
+    /// Makes it the `Customizations` singleton of `import NyxFiles.System`.
     static void registerType();
     static QString filePath();
 

@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // One column of Columns view: a folder's entries, the one the next column shows marked. Clicking
 // a folder opens it in the next column; in the last column, a click selects.

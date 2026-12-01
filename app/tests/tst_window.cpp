@@ -43,7 +43,7 @@
 #include <QTemporaryDir>
 #include <functional>
 
-Q_IMPORT_QML_PLUGIN(AscFilesPlugin)
+Q_IMPORT_QML_PLUGIN(NyxFilesPlugin)
 
 class TestWindow : public QObject {
     Q_OBJECT
@@ -57,9 +57,9 @@ private slots:
         SystemTheme::registerType();
         AppSettings::registerType();
         Customizations::registerType();
-        qmlRegisterType<CodeHighlighter>("AscFiles.System", 1, 0, "CodeHighlighter");
-        qmlRegisterType<FolderPicker>("AscFiles.System", 1, 0, "FolderPicker");
-        qmlRegisterUncreatableType<Transfers>("AscFiles.System", 1, 0, "Transfers", QStringLiteral("The app makes the one Transfers."));
+        qmlRegisterType<CodeHighlighter>("NyxFiles.System", 1, 0, "CodeHighlighter");
+        qmlRegisterType<FolderPicker>("NyxFiles.System", 1, 0, "FolderPicker");
+        qmlRegisterUncreatableType<Transfers>("NyxFiles.System", 1, 0, "Transfers", QStringLiteral("The app makes the one Transfers."));
     }
 
     void theWindowShowsAFolderWithoutWarnings() {
@@ -109,7 +109,7 @@ private slots:
                                      {"preview", QVariant::fromValue(&preview)},
                                      {"search", QVariant::fromValue(&search)},
                                      {"backend", QVariant::fromValue(&backend)}});
-        engine.loadFromModule("AscFiles", "Main");
+        engine.loadFromModule("NyxFiles", "Main");
         QCOMPARE(engine.rootObjects().size(), 1);
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(window);
@@ -413,7 +413,7 @@ private slots:
                                      {"preview", QVariant::fromValue(&preview)},
                                      {"search", QVariant::fromValue(&search)},
                                      {"backend", QVariant::fromValue(&backend)}});
-        engine.loadFromModule("AscFiles", "Main");
+        engine.loadFromModule("NyxFiles", "Main");
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(window);
         QVERIFY(QTest::qWaitForWindowExposed(window));
@@ -700,11 +700,11 @@ private slots:
 
         // The first window keeps the session; the second doesn't.
         tabsOf(one)->openTab(second.path());
-        QTRY_VERIFY_WITH_TIMEOUT(QSettings(QSettings::IniFormat, QSettings::UserScope, "asc-files", "asc-files")
+        QTRY_VERIFY_WITH_TIMEOUT(QSettings(QSettings::IniFormat, QSettings::UserScope, "nyx-files", "nyx-files")
                                          .value("session/tabs").toStringList().size() == 2, 5000);
         tabsOf(two)->openTab(second.path());
         QTest::qWait(800);
-        QCOMPARE(QSettings(QSettings::IniFormat, QSettings::UserScope, "asc-files", "asc-files").value("session/tabs").toStringList().size(), 2);
+        QCOMPARE(QSettings(QSettings::IniFormat, QSettings::UserScope, "nyx-files", "nyx-files").value("session/tabs").toStringList().size(), 2);
 
         // A window opened takes the keyboard into its folder: the arrows select.
         QFile file(second.filePath("first.txt"));

@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-import AscFiles
+import NyxFiles
 
 // The theme's swatches to pick from, with "Theme default" first (an empty choice).
 Row {

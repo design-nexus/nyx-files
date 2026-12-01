@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A locked drive's passphrase, asked when opening it, and again when the one given was wrong.
 // Nothing keeps it.

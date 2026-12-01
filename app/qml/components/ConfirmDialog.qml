@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // Asks before something that cannot be undone. The confirming button says what it does, in the
 // danger colour; Escape or Cancel leaves everything as it was.

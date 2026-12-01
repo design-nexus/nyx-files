@@ -42,7 +42,7 @@ class TestSystemTheme : public QObject {
 private slots:
     void initTestCase() {
         TestSupport::requirePrivateHome();
-        QVERIFY(SystemTheme::runtimeDir().contains("asc-files-test-home"));
+        QVERIFY(SystemTheme::runtimeDir().contains("nyx-files-test-home"));
         QFile::remove(SystemTheme::runtimeDir() + "/system.json");
         QFile::remove(SystemTheme::suitePath());
     }

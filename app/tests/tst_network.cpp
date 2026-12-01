@@ -19,11 +19,11 @@ private slots:
         }
     }
 
-    // By hand (ASC_FILES_LIVE_NETWORK=1): through gvfs's local test backend, connected, shown as
+    // By hand (NYX_FILES_LIVE_NETWORK=1): through gvfs's local test backend, connected, shown as
     // a folder, listed, and disconnected.
     void aServerIsConnectedOpenedAndDisconnected() {
-        if (qEnvironmentVariable("ASC_FILES_LIVE_NETWORK") != QLatin1String("1")) {
-            QSKIP("set ASC_FILES_LIVE_NETWORK=1 to connect through gvfs");
+        if (qEnvironmentVariable("NYX_FILES_LIVE_NETWORK") != QLatin1String("1")) {
+            QSKIP("set NYX_FILES_LIVE_NETWORK=1 to connect through gvfs");
         }
         QTemporaryDir dir;
         QVERIFY(QDir(dir.path()).mkdir("inside"));

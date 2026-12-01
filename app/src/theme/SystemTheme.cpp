@@ -72,7 +72,7 @@ SystemTheme::SystemTheme(QObject *parent) : QObject(parent) {
 }
 
 void SystemTheme::registerType() {
-    qmlRegisterSingletonType<SystemTheme>("AscFiles.System", 1, 0, "SystemTheme",
+    qmlRegisterSingletonType<SystemTheme>("NyxFiles.System", 1, 0, "SystemTheme",
                                           [](QQmlEngine *, QJSEngine *) { return new SystemTheme; });
 }
 

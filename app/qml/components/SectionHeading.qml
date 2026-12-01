@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 
-import AscFiles
+import NyxFiles
 
 // A sidebar section's heading: its title in capitals and a rule beneath, both in the section's
 // colour.

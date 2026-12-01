@@ -76,7 +76,7 @@ Customizations &Customizations::shared() {
 }
 
 void Customizations::registerType() {
-    qmlRegisterSingletonType<Customizations>("AscFiles.System", 1, 0, "Customizations", [](QQmlEngine *, QJSEngine *) {
+    qmlRegisterSingletonType<Customizations>("NyxFiles.System", 1, 0, "Customizations", [](QQmlEngine *, QJSEngine *) {
         Customizations *customizations = &shared();
         // Shared by every engine; none owns it.
         QQmlEngine::setObjectOwnership(customizations, QQmlEngine::CppOwnership);
@@ -85,7 +85,7 @@ void Customizations::registerType() {
 }
 
 QString Customizations::filePath() {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/asc-files/customized.json");
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/nyx-files/customized.json");
 }
 
 Customizations::Customizations() {

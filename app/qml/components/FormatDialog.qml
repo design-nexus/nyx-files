@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // Format…: a removable drive erased as FAT32, exFAT or NTFS (those this system can make), with a
 // new name; quick, or zeroing it first. The button says what it does, in the danger colour.

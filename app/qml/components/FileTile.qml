@@ -2,8 +2,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // One entry in Icons view: a large icon (a thumbnail later) over its name in up to two lines.
 Rectangle {

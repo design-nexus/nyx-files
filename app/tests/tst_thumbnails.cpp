@@ -22,7 +22,7 @@ class TestThumbnails : public QObject {
 private slots:
     void initTestCase() {
         TestSupport::requirePrivateHome();
-        QVERIFY(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation).contains("asc-files-test-home"));
+        QVERIFY(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation).contains("nyx-files-test-home"));
     }
 
     void aThumbnailIsMadeKeptAndRemade() {
@@ -146,9 +146,9 @@ private slots:
         // A RAR comic, through the RAR reader; one without pictures has none.
         QVERIFY(Thumbnails::canMake("issue.cbr"));
         if (Sandbox::rarReader().isEmpty()) {
-            QSKIP("no RAR reader (ASC_FILES_RAR)");
+            QSKIP("no RAR reader (NYX_FILES_RAR)");
         }
-        QVERIFY(QFile::copy(QStringLiteral(ASC_FILES_SOURCE "/crates/asc-files-rar/tests/fixtures/rar/version.rar"), dir.filePath("plain.cbr")));
+        QVERIFY(QFile::copy(QStringLiteral(NYX_FILES_SOURCE "/crates/nyx-files-rar/tests/fixtures/rar/version.rar"), dir.filePath("plain.cbr")));
         QVERIFY(Thumbnails::thumbnail(QFile::encodeName(dir.filePath("plain.cbr")), 128).isNull());
     }
 
@@ -163,7 +163,7 @@ private slots:
         QVERIFY(Thumbnails::thumbnail(QFile::encodeName(broken), 100).isNull());
         // Noted as failed, by the standard's name.
         const QString hash = QFileInfo(Thumbnails::cachePath(QFile::encodeName(broken), 128)).fileName();
-        QVERIFY(QFile::exists(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/thumbnails/fail/asc-files/" + hash));
+        QVERIFY(QFile::exists(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/thumbnails/fail/nyx-files/" + hash));
         QVERIFY(Thumbnails::thumbnail(QFile::encodeName(broken), 100).isNull());
         QVERIFY(!QFile::exists(Thumbnails::cachePath(QFile::encodeName(broken), 128)));
     }

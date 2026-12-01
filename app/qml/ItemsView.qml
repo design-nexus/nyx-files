@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // Recent, Favorites or the Trash: items from many folders, each with the folder it is in (for
 // the Trash, the one it was deleted from) and the list's own time.

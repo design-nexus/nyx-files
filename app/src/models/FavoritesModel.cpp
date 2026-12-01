@@ -14,18 +14,13 @@ QString configDir() { return QStandardPaths::writableLocation(QStandardPaths::Ge
 } // namespace
 
 FavoritesModel::FavoritesModel(QObject *parent) : ItemListModel(parent) {
-    const QString legacy = configDir() + QStringLiteral("/nyx-files/favorites");
-    if (!QFile::exists(filePath()) && QFile::exists(legacy)) {
-        QDir().mkpath(QFileInfo(filePath()).path());
-        QFile::copy(legacy, filePath());
-    }
     QDir().mkpath(QFileInfo(filePath()).path());
     m_watch.addPath(QFileInfo(filePath()).path());
     connect(&m_watch, &QFileSystemWatcher::directoryChanged, this, &FavoritesModel::reload);
     reload();
 }
 
-QString FavoritesModel::filePath() { return configDir() + QStringLiteral("/asc-files/favorites"); }
+QString FavoritesModel::filePath() { return configDir() + QStringLiteral("/nyx-files/favorites"); }
 
 QStringList FavoritesModel::read() const {
     QFile file(filePath());
@@ -44,6 +39,17 @@ QStringList FavoritesModel::read() const {
 }
 
 void FavoritesModel::write(const QStringList &paths) {
+    // Legacy Files shares the file: what Files does not show (places on shares) is kept.
+    QByteArrayList others;
+    QFile old(filePath());
+    if (old.open(QIODevice::ReadOnly)) {
+        for (const QByteArray &line : old.readAll().split('\n')) {
+            const QByteArray trimmed = line.trimmed();
+            if (!trimmed.isEmpty() && !QUrl(QString::fromUtf8(trimmed)).isLocalFile()) {
+                others.append(trimmed);
+            }
+        }
+    }
     QSaveFile file(filePath());
     if (!file.open(QIODevice::WriteOnly)) {
         qWarning() << "Files could not save favorites:" << file.errorString();
@@ -51,6 +57,9 @@ void FavoritesModel::write(const QStringList &paths) {
     }
     for (const QString &path : paths) {
         file.write(QUrl::fromLocalFile(path).toEncoded() + '\n');
+    }
+    for (const QByteArray &line : std::as_const(others)) {
+        file.write(line + '\n');
     }
     file.commit();
     reload();

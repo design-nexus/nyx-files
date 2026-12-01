@@ -20,14 +20,14 @@ bool sandboxed();
 /// A program on PATH, resolved to its real file (a decoder Files runs), or empty.
 QString program(const QString &name);
 
-/// The helper that decodes images, `asc-files-render`, beside the app or on PATH.
+/// The helper that decodes images, `nyx-files-render`, beside the app or on PATH.
 QString renderer();
 
-/// The helper that reads documents, `asc-files-docs`: beside the app, else as
-/// `ASC_FILES_DOCS` names it, else on PATH.
+/// The helper that reads documents, `nyx-files-docs`: beside the app, else as
+/// `NYX_FILES_DOCS` names it, else on PATH.
 QString documentReader();
 
-/// The RAR reader, separately licensed: beside the app, then `ASC_FILES_RAR`, then the PATH.
+/// The RAR reader, separately licensed: beside the app, then `NYX_FILES_RAR`, then the PATH.
 QString rarReader();
 
 /// Runs `program` with `args` on `file` (inside the sandbox, `file` is `/input`; write `{}` in

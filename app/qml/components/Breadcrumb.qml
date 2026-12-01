@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // The path in the header: crumbs from Home (or the top) down to the folder, each one a way back
 // up. A click beside them, or Ctrl+L, turns it into a field to type a path in; Enter goes there

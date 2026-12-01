@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 
-import AscFiles
+import NyxFiles
 
 // The mark on an item Files put on the clipboard: a copy badge, or scissors for a cut. It sits
 // at the icon's corner, in every view, until the clipboard moves on.

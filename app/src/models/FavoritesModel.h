@@ -6,8 +6,8 @@
 #include <QFileSystemWatcher>
 
 /// The files and folders starred to keep at hand, oldest first: one `file://` URI per line in
-/// `$XDG_CONFIG_HOME/asc-files/favorites`, the format legacy Files used. The first time Files
-/// runs without the file, it takes a copy of legacy Files' favorites, if there are any.
+/// `$XDG_CONFIG_HOME/nyx-files/favorites`, the file and format legacy Files uses, so the two share
+/// their favorites.
 class FavoritesModel : public ItemListModel {
     Q_OBJECT
 public:

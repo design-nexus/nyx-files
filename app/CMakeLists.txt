@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Files: the Qt Quick app. Build: scripts/app.sh (or cmake -S app -B <dir> -G Ninja).
 cmake_minimum_required(VERSION 3.21)
-project(asc_files_app VERSION 0.1.0 LANGUAGES CXX)
+project(nyx_files_app VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,7 +16,7 @@ pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # The models and the backend client, shared by the app and its tests.
-qt_add_library(asc_files_core STATIC
+qt_add_library(nyx_files_core STATIC
     src/backend/BackendClient.cpp src/backend/BackendClient.h
     src/backend/Wire.cpp src/backend/Wire.h
     src/models/FolderModel.cpp src/models/FolderModel.h
@@ -56,33 +56,34 @@ qt_add_library(asc_files_core STATIC
     src/portal/ChooserService.cpp src/portal/ChooserService.h
     src/portal/Placement.cpp src/portal/Placement.h
     src/settings/AppSettings.cpp src/settings/AppSettings.h
+    src/settings/Migration.cpp src/settings/Migration.h
     src/theme/SystemTheme.cpp src/theme/SystemTheme.h
     src/thumbnails/Thumbnails.cpp src/thumbnails/Thumbnails.h)
-target_include_directories(asc_files_core PUBLIC src)
-target_link_libraries(asc_files_core PUBLIC Qt6::Core Qt6::DBus Qt6::Network Qt6::Gui Qt6::Quick KF6::SyntaxHighlighting PkgConfig::GIO)
+target_include_directories(nyx_files_core PUBLIC src)
+target_link_libraries(nyx_files_core PUBLIC Qt6::Core Qt6::DBus Qt6::Network Qt6::Gui Qt6::Quick KF6::SyntaxHighlighting PkgConfig::GIO)
 # What About shows: the version, and the commit built (when built from a checkout).
-# A package passes its own (-DASC_FILES_COMMIT=…).
-if(NOT ASC_FILES_COMMIT)
+# A package passes its own (-DNYX_FILES_COMMIT=…).
+if(NOT NYX_FILES_COMMIT)
     execute_process(COMMAND git rev-parse --short HEAD WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-                    OUTPUT_VARIABLE ASC_FILES_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+                    OUTPUT_VARIABLE NYX_FILES_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
 endif()
-if(NOT ASC_FILES_COMMIT)
-    set(ASC_FILES_COMMIT "unknown")
+if(NOT NYX_FILES_COMMIT)
+    set(NYX_FILES_COMMIT "unknown")
 endif()
 include(GNUInstallDirs)
 # Where an installed Files keeps its helpers (backend, renderer, document and RAR readers).
-set(ASC_FILES_LIBEXEC_DIR "${CMAKE_INSTALL_FULL_LIBEXECDIR}/asc-files")
-target_compile_definitions(asc_files_core PRIVATE ASC_FILES_LIBEXEC_DIR="${ASC_FILES_LIBEXEC_DIR}")
-target_compile_definitions(asc_files_core PRIVATE ASC_FILES_VERSION="${PROJECT_VERSION}" ASC_FILES_COMMIT="${ASC_FILES_COMMIT}")
-target_compile_options(asc_files_core PRIVATE -Wall -Wextra -Werror=return-type)
+set(NYX_FILES_LIBEXEC_DIR "${CMAKE_INSTALL_FULL_LIBEXECDIR}/nyx-files")
+target_compile_definitions(nyx_files_core PRIVATE NYX_FILES_LIBEXEC_DIR="${NYX_FILES_LIBEXEC_DIR}")
+target_compile_definitions(nyx_files_core PRIVATE NYX_FILES_VERSION="${PROJECT_VERSION}" NYX_FILES_COMMIT="${NYX_FILES_COMMIT}")
+target_compile_options(nyx_files_core PRIVATE -Wall -Wextra -Werror=return-type)
 
 # The QML module (window, tokens, components), a static plugin the app and the window test link.
-qt_add_library(asc_files_qml STATIC)
+qt_add_library(nyx_files_qml STATIC)
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-qt_add_qml_module(asc_files_qml
-    URI AscFiles
+qt_add_qml_module(nyx_files_qml
+    URI NyxFiles
     VERSION 1.0
-    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/AscFiles
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/NyxFiles
     QML_FILES
         qml/Main.qml
         qml/FolderView.qml
@@ -142,77 +143,77 @@ qt_add_qml_module(asc_files_qml
         qml/components/TabChip.qml
         qml/components/ToggleSwitch.qml
         qml/components/ToolTipText.qml)
-target_link_libraries(asc_files_qml PRIVATE Qt6::Quick)
+target_link_libraries(nyx_files_qml PRIVATE Qt6::Quick)
 
 # The helper that decodes images in the sandbox; installed beside the app.
-qt_add_executable(asc-files-render src/render/main.cpp)
-target_link_libraries(asc-files-render PRIVATE Qt6::Core Qt6::Gui Qt6::Multimedia)
+qt_add_executable(nyx-files-render src/render/main.cpp)
+target_link_libraries(nyx-files-render PRIVATE Qt6::Core Qt6::Gui Qt6::Multimedia)
 
-qt_add_executable(asc-files src/main.cpp)
-add_dependencies(asc-files asc-files-render)
-target_link_libraries(asc-files PRIVATE asc_files_core asc_files_qmlplugin Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+qt_add_executable(nyx-files src/main.cpp)
+add_dependencies(nyx-files nyx-files-render)
+target_link_libraries(nyx-files PRIVATE nyx_files_core nyx_files_qmlplugin Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 
 # Translations. English is the source, and its file holds only plural forms ("1 item", "2 items");
 # `cmake --build . --target update_translations` refreshes it from the sources.
-qt_add_translations(TARGETS asc-files
-    SOURCE_TARGETS asc_files_core asc_files_qml asc-files
-    PLURALS_TS_FILE i18n/asc-files_en.ts
+qt_add_translations(TARGETS nyx-files
+    SOURCE_TARGETS nyx_files_core nyx_files_qml nyx-files
+    PLURALS_TS_FILE i18n/nyx-files_en.ts
     RESOURCE_PREFIX /i18n
     LUPDATE_OPTIONS -no-obsolete)
 
-option(ASC_FILES_BUILD_TESTS "Build the tests (a package needs none)" ON)
-if(ASC_FILES_BUILD_TESTS)
-# Tests run against the real backend: ASC_FILES_BACKEND names it (scripts/app.sh builds it).
+option(NYX_FILES_BUILD_TESTS "Build the tests (a package needs none)" ON)
+if(NYX_FILES_BUILD_TESTS)
+# Tests run against the real backend: NYX_FILES_BACKEND names it (scripts/app.sh builds it).
 enable_testing()
-set(ASC_FILES_BACKEND "" CACHE FILEPATH "The asc-files-backend binary the tests run")
-set(ASC_FILES_DOCS "" CACHE FILEPATH "The asc-files-docs document reader the tests run")
-set(ASC_FILES_RAR "" CACHE FILEPATH "The asc-files-rar RAR reader the tests run")
-foreach(test wire backendclient foldermodel jobmodel browser places itemlists transfers thumbnails operations preview search systemtheme appsettings desktopapps properties actions customizations codehighlighter filemanager1 portal placement disks network cloud history translations updates)
+set(NYX_FILES_BACKEND "" CACHE FILEPATH "The nyx-files-backend binary the tests run")
+set(NYX_FILES_DOCS "" CACHE FILEPATH "The nyx-files-docs document reader the tests run")
+set(NYX_FILES_RAR "" CACHE FILEPATH "The nyx-files-rar RAR reader the tests run")
+foreach(test wire backendclient foldermodel jobmodel browser places itemlists transfers thumbnails operations preview search systemtheme appsettings desktopapps properties actions customizations codehighlighter filemanager1 portal placement disks network cloud history translations updates migration)
     qt_add_executable(tst_${test} tests/tst_${test}.cpp)
-    target_link_libraries(tst_${test} PRIVATE asc_files_core Qt6::Test)
+    target_link_libraries(tst_${test} PRIVATE nyx_files_core Qt6::Test)
     # The repository, for fixtures the Rust crates keep.
-    target_compile_definitions(tst_${test} PRIVATE ASC_FILES_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/..")
+    target_compile_definitions(tst_${test} PRIVATE NYX_FILES_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/..")
     add_test(NAME ${test} COMMAND tst_${test})
-    set_tests_properties(${test} PROPERTIES ENVIRONMENT "ASC_FILES_BACKEND=${ASC_FILES_BACKEND};ASC_FILES_DOCS=${ASC_FILES_DOCS};ASC_FILES_RAR=${ASC_FILES_RAR};ASC_FILES_RENDER=$<TARGET_FILE:asc-files-render>;QT_QPA_PLATFORM=offscreen")
-    add_dependencies(tst_${test} asc-files-render)
+    set_tests_properties(${test} PROPERTIES ENVIRONMENT "NYX_FILES_BACKEND=${NYX_FILES_BACKEND};NYX_FILES_DOCS=${NYX_FILES_DOCS};NYX_FILES_RAR=${NYX_FILES_RAR};NYX_FILES_RENDER=$<TARGET_FILE:nyx-files-render>;QT_QPA_PLATFORM=offscreen")
+    add_dependencies(tst_${test} nyx-files-render)
 endforeach()
 # The plural forms built for English.
-target_compile_definitions(tst_translations PRIVATE ASC_FILES_QM_DIR="${CMAKE_CURRENT_BINARY_DIR}")
-add_dependencies(tst_translations asc-files)
+target_compile_definitions(tst_translations PRIVATE NYX_FILES_QM_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+add_dependencies(tst_translations nyx-files)
 # The window loads with the models and logs no QML warning.
 # The media player loads a sound (Qt Multimedia, as the app at run time).
 qt_add_executable(tst_mediaview tests/tst_mediaview.cpp)
-target_link_libraries(tst_mediaview PRIVATE asc_files_core Qt6::Test Qt6::Qml Qt6::Quick Qt6::QuickControls2 asc_files_qmlplugin)
+target_link_libraries(tst_mediaview PRIVATE nyx_files_core Qt6::Test Qt6::Qml Qt6::Quick Qt6::QuickControls2 nyx_files_qmlplugin)
 add_test(NAME mediaview COMMAND tst_mediaview)
 set_tests_properties(mediaview PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 qt_add_executable(tst_window tests/tst_window.cpp)
-target_link_libraries(tst_window PRIVATE asc_files_core Qt6::Test Qt6::Qml Qt6::Quick Qt6::QuickControls2 asc_files_qmlplugin)
+target_link_libraries(tst_window PRIVATE nyx_files_core Qt6::Test Qt6::Qml Qt6::Quick Qt6::QuickControls2 nyx_files_qmlplugin)
 add_test(NAME window COMMAND tst_window)
-set_tests_properties(window PROPERTIES ENVIRONMENT "ASC_FILES_BACKEND=${ASC_FILES_BACKEND};ASC_FILES_DOCS=${ASC_FILES_DOCS};ASC_FILES_RAR=${ASC_FILES_RAR};ASC_FILES_RENDER=$<TARGET_FILE:asc-files-render>;QT_QPA_PLATFORM=offscreen")
+set_tests_properties(window PROPERTIES ENVIRONMENT "NYX_FILES_BACKEND=${NYX_FILES_BACKEND};NYX_FILES_DOCS=${NYX_FILES_DOCS};NYX_FILES_RAR=${NYX_FILES_RAR};NYX_FILES_RENDER=$<TARGET_FILE:nyx-files-render>;QT_QPA_PLATFORM=offscreen")
 endif()
 
-# Installing. The Rust helpers are built by cargo; ASC_FILES_HELPERS_DIR names where they are
+# Installing. The Rust helpers are built by cargo; NYX_FILES_HELPERS_DIR names where they are
 # (target/release), and the RAR reader, separately licensed, installs as its own component.
-set(ASC_FILES_HELPERS_DIR "" CACHE PATH "Where cargo built asc-files-backend, asc-files-docs and asc-files-rar")
-install(TARGETS asc-files RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(TARGETS asc-files-render RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/asc-files)
-if(ASC_FILES_HELPERS_DIR)
-    install(PROGRAMS ${ASC_FILES_HELPERS_DIR}/asc-files-backend ${ASC_FILES_HELPERS_DIR}/asc-files-docs
-            DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/asc-files)
-    install(PROGRAMS ${ASC_FILES_HELPERS_DIR}/asc-files-rar
-            DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/asc-files COMPONENT rar EXCLUDE_FROM_ALL)
+set(NYX_FILES_HELPERS_DIR "" CACHE PATH "Where cargo built nyx-files-backend, nyx-files-docs and nyx-files-rar")
+install(TARGETS nyx-files RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS nyx-files-render RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/nyx-files)
+if(NYX_FILES_HELPERS_DIR)
+    install(PROGRAMS ${NYX_FILES_HELPERS_DIR}/nyx-files-backend ${NYX_FILES_HELPERS_DIR}/nyx-files-docs
+            DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/nyx-files)
+    install(PROGRAMS ${NYX_FILES_HELPERS_DIR}/nyx-files-rar
+            DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/nyx-files COMPONENT rar EXCLUDE_FROM_ALL)
 endif()
-set(ASC_FILES_PACKAGING ${CMAKE_CURRENT_SOURCE_DIR}/../packaging)
-install(FILES ${ASC_FILES_PACKAGING}/desktop/asc-files.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES ${ASC_FILES_PACKAGING}/desktop/asc-files.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-install(FILES ${ASC_FILES_PACKAGING}/desktop/io.github.design_nexus.ascendant.Files.metainfo.xml
+set(NYX_FILES_PACKAGING ${CMAKE_CURRENT_SOURCE_DIR}/../packaging)
+install(FILES ${NYX_FILES_PACKAGING}/desktop/nyx-files.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${NYX_FILES_PACKAGING}/desktop/nyx-files.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES ${NYX_FILES_PACKAGING}/desktop/io.github.design_nexus.nyx.Files.metainfo.xml
         DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 # The file chooser: offered to the portal, chosen in portals.conf (Settings › Integrations writes it).
 # "Show in folder" (FileManager1) is the user's choice in Settings, so its service is not installed
 # here, where it would clash with another file manager's.
-configure_file(${ASC_FILES_PACKAGING}/dbus/org.freedesktop.impl.portal.desktop.asc_files.service.in
-               ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.impl.portal.desktop.asc_files.service @ONLY)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.impl.portal.desktop.asc_files.service
+configure_file(${NYX_FILES_PACKAGING}/dbus/org.freedesktop.impl.portal.desktop.nyx_files.service.in
+               ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.impl.portal.desktop.nyx_files.service @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.freedesktop.impl.portal.desktop.nyx_files.service
         DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
-install(FILES ${ASC_FILES_PACKAGING}/dbus/asc_files.portal DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal/portals)
+install(FILES ${NYX_FILES_PACKAGING}/dbus/nyx_files.portal DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal/portals)

@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-import AscFiles
+import NyxFiles
 
 // A stroke icon drawn from SVG path data on a 16×16 grid, in the line style Files uses.
 Item {

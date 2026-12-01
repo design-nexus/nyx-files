@@ -6,7 +6,7 @@
 #include <QStringList>
 
 /// Files' preferences, as legacy Files offered them, kept in the settings file
-/// (`$XDG_CONFIG_HOME/asc-files/asc-files.ini`). One is shared by the app and every window: a
+/// (`$XDG_CONFIG_HOME/nyx-files/nyx-files.ini`). One is shared by the app and every window: a
 /// change shows everywhere at once. Each setting here does something; legacy's settings for
 /// features Files doesn't have yet come with those features.
 class AppSettings : public QObject {
@@ -64,7 +64,7 @@ class AppSettings : public QObject {
 public:
     /// The one the app shares.
     static AppSettings &shared();
-    /// Makes it the `AppSettings` singleton of `import AscFiles.System`.
+    /// Makes it the `AppSettings` singleton of `import NyxFiles.System`.
     static void registerType();
 
     QString startFolder() const;

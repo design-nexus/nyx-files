@@ -4,8 +4,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtMultimedia
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // Audio and video in the preview, played as legacy's preview played them: the picture (or a
 // note for sound), then play and pause, where it is, and the volume (kept). It starts by itself

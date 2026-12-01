@@ -71,14 +71,14 @@ jobs:
           scripts/rpm.sh
       - name: Install them, and check what they installed
         run: |
-          dnf install -y dist/asc-files-0*.x86_64.rpm dist/asc-files-rar-0*.x86_64.rpm
-          test -x /usr/bin/asc-files
-          for helper in asc-files-backend asc-files-docs asc-files-render asc-files-rar; do
-            test -x /usr/libexec/asc-files/$helper
+          dnf install -y dist/nyx-files-0*.x86_64.rpm dist/nyx-files-rar-0*.x86_64.rpm
+          test -x /usr/bin/nyx-files
+          for helper in nyx-files-backend nyx-files-docs nyx-files-render nyx-files-rar; do
+            test -x /usr/libexec/nyx-files/$helper
           done
-          desktop-file-validate /usr/share/applications/asc-files.desktop
-          /usr/libexec/asc-files/asc-files-backend --version || true
-          QT_QPA_PLATFORM=offscreen /usr/bin/asc-files --version
+          desktop-file-validate /usr/share/applications/nyx-files.desktop
+          /usr/libexec/nyx-files/nyx-files-backend --version || true
+          QT_QPA_PLATFORM=offscreen /usr/bin/nyx-files --version
       - uses: actions/upload-artifact@v4
         with:
           name: rpms

@@ -124,45 +124,45 @@ QString program(const QString &name) {
 }
 
 QString renderer() {
-    const QString beside = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("asc-files-render"));
+    const QString beside = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("nyx-files-render"));
     if (QFileInfo(beside).isExecutable()) {
         return QFileInfo(beside).canonicalFilePath();
     }
-    const QString fromEnvironment = qEnvironmentVariable("ASC_FILES_RENDER");
+    const QString fromEnvironment = qEnvironmentVariable("NYX_FILES_RENDER");
     if (!fromEnvironment.isEmpty()) {
         return fromEnvironment;
     }
     // Where an installed Files keeps it, else on the PATH.
-    const QString installed = Helpers::installed(QStringLiteral("asc-files-render"));
-    return installed.isEmpty() ? program(QStringLiteral("asc-files-render")) : installed;
+    const QString installed = Helpers::installed(QStringLiteral("nyx-files-render"));
+    return installed.isEmpty() ? program(QStringLiteral("nyx-files-render")) : installed;
 }
 
 QString rarReader() {
-    const QString beside = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("asc-files-rar"));
+    const QString beside = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("nyx-files-rar"));
     if (QFileInfo(beside).isExecutable()) {
         return QFileInfo(beside).canonicalFilePath();
     }
-    const QString fromEnvironment = qEnvironmentVariable("ASC_FILES_RAR");
+    const QString fromEnvironment = qEnvironmentVariable("NYX_FILES_RAR");
     if (!fromEnvironment.isEmpty()) {
         return fromEnvironment;
     }
     // Where an installed Files keeps it, else on the PATH.
-    const QString installed = Helpers::installed(QStringLiteral("asc-files-rar"));
-    return installed.isEmpty() ? program(QStringLiteral("asc-files-rar")) : installed;
+    const QString installed = Helpers::installed(QStringLiteral("nyx-files-rar"));
+    return installed.isEmpty() ? program(QStringLiteral("nyx-files-rar")) : installed;
 }
 
 QString documentReader() {
-    const QString beside = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("asc-files-docs"));
+    const QString beside = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("nyx-files-docs"));
     if (QFileInfo(beside).isExecutable()) {
         return QFileInfo(beside).canonicalFilePath();
     }
-    const QString fromEnvironment = qEnvironmentVariable("ASC_FILES_DOCS");
+    const QString fromEnvironment = qEnvironmentVariable("NYX_FILES_DOCS");
     if (!fromEnvironment.isEmpty()) {
         return fromEnvironment;
     }
     // Where an installed Files keeps it, else on the PATH.
-    const QString installed = Helpers::installed(QStringLiteral("asc-files-docs"));
-    return installed.isEmpty() ? program(QStringLiteral("asc-files-docs")) : installed;
+    const QString installed = Helpers::installed(QStringLiteral("nyx-files-docs"));
+    return installed.isEmpty() ? program(QStringLiteral("nyx-files-docs")) : installed;
 }
 
 void run(const QString &program, const QStringList &args, const QByteArray &file, QObject *context,
@@ -259,7 +259,7 @@ QImage rarCoverNow(const QByteArray &file, int size) {
         return {};
     }
     // The page as it was in the archive, decoded by the image decoder in a sandbox of its own.
-    QTemporaryFile staged(QDir::temp().filePath(QStringLiteral("asc-files-cover-XXXXXX")));
+    QTemporaryFile staged(QDir::temp().filePath(QStringLiteral("nyx-files-cover-XXXXXX")));
     if (!staged.open() || staged.write(page) != page.size() || !staged.flush()) {
         return {};
     }

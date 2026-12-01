@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // Customize, as legacy's: the selected folders' or files' own colour (seven, or any) and icon
 // (sixteen, or an emoji). Each choice shows at once; Reset takes them away.

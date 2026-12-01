@@ -45,8 +45,8 @@ signals:
 /// folders by any later launch) and `org.freedesktop.FileManager1`.
 namespace DesktopBus {
 
-inline constexpr char ServiceName[] = "io.github.design_nexus.ascendant.Files";
-inline constexpr char ObjectPath[] = "/io/github/design_nexus/ascendant/Files";
+inline constexpr char ServiceName[] = "io.github.design_nexus.nyx.Files";
+inline constexpr char ObjectPath[] = "/io/github/design_nexus/nyx/Files";
 
 /// Claims Files' names for `windows`. False when another Files already runs: `folders` went to
 /// it, and this one has nothing to do. True too where there is no session bus.

@@ -2,7 +2,7 @@
 
 The legacy app's behavioural tests (`adapters/local_operations/tests/**` at `nyx-legacy/nyx-files@36887fe`, 492
 tests in 22 files plus the `fs_quirks` harness) move here file by file in Phase A8. They live in
-`crates/asc-files-engine/src/adapters/local_operations/tests/`, driven by `tests.rs`, whose stand-ins keep the
+`crates/nyx-files-engine/src/adapters/local_operations/tests/`, driven by `tests.rs`, whose stand-ins keep the
 legacy helpers' names: GLib futures became the engine's synchronous core, and legacy's paste through its
 provider runs as a batch of `jobs` (`run_paste`), so these tests check the job runner itself.
 
@@ -225,8 +225,8 @@ ported with a reason. This list must be empty, or every entry justified, before 
   `recovery::review` says what each leftover holds; `recovery::sweep_probes` removes stale probes. On the
   protocol as `leftovers.recover`, `leftovers.review` and `leftovers.sweep`. Before, the engine left these
   folders for good.
-- **Fixed:** a replace staged its copy under the `.asc-files-replacement-` prefix, which marks a possible
-  original, so a copy an unplug cut off would have been shown as one; it now stages under `.asc-files-copy-`,
+- **Fixed:** a replace staged its copy under the `.nyx-files-replacement-` prefix, which marks a possible
+  original, so a copy an unplug cut off would have been shown as one; it now stages under `.nyx-files-copy-`,
   an incomplete copy, as legacy did.
 - **Added:** permanent delete (`ops::delete`, `jobs::Action::Delete`, `delete` on the protocol): the engine's pinned,
   parallel walk was there but nothing reached it.
@@ -306,7 +306,7 @@ ported with a reason. This list must be empty, or every entry justified, before 
 
 ## Document previews
 
-Legacy's document readers are in `crates/asc-files-docs`, a helper the app runs in the sandbox (as legacy ran
+Legacy's document readers are in `crates/nyx-files-docs`, a helper the app runs in the sandbox (as legacy ran
 them in its sandbox helper), each giving HTML: `services/docx.rs` (+ `docx/namespaces.rs`), `services/rtf.rs`
 and `services/table.rs`, with their tests, which checked legacy's own document blocks and now check the HTML.
 
@@ -336,7 +336,7 @@ pictures or links that load.
 ## Custom actions
 
 Legacy's custom actions (manifest, actions folder, catalog, runner, job queue) are in
-`asc-files-engine/src/actions`, ported with their tests; 88 pass.
+`nyx-files-engine/src/actions`, ported with their tests; 88 pass.
 
 | Legacy | Engine | Legacy tests | Ported |
 |---|---|---|---|
@@ -351,12 +351,12 @@ Not ported: the store's "a mount that stopped answering is not waited on" (legac
 doesn't have; the backend reads the actions folder in Files' own settings folder), and five catalog tests of
 `ActionRegistry`, legacy's GLib-loop cache of the catalog (the backend reads the catalog when asked). Changed:
 the two media recipe tests skip, saying so, when FFmpeg or ImageMagick isn't installed (as CI's container);
-they pass with them (`nix-shell -p ffmpeg imagemagick`). The actions folder is `$XDG_CONFIG_HOME/asc-files/actions`.
+they pass with them (`nix-shell -p ffmpeg imagemagick`). The actions folder is `$XDG_CONFIG_HOME/nyx-files/actions`.
 
 ## Folder measuring (legacy: 9 tests)
 
 Legacy's `adapters/directory_summary/tests.rs` measured folders through GIO for Properties; the engine's
-`info::measure` does it with no GLib. Ported, in `asc-files-engine/src/info.rs`: the time budget, the depth
+`info::measure` does it with no GLib. Ported, in `nyx-files-engine/src/info.rs`: the time budget, the depth
 budget (with siblings still counted, legacy's two depth tests in one), an unreadable folder, a folder removed
 before it is read, and a cancel mid-flight (5 tests covering 6 of legacy's). Not ported: "stops enumerating the
 root once the budget is reached" (the engine checks the budget at every entry, root included; the time-budget
@@ -368,7 +368,7 @@ and permission changes (`permissions_change_without_following_links_or_losing_sp
 
 ## Search exclusions (legacy: 3 tests)
 
-Legacy's `services/search/exclusions/tests.rs` (3 tests) is ported to `asc-files-engine/src/search.rs` as
+Legacy's `services/search/exclusions/tests.rs` (3 tests) is ported to `nyx-files-engine/src/search.rs` as
 `folder_rules_match_ancestors_but_not_same_named_files`, `folder_paths_take_home_and_keep_to_whole_names_and_case`
 and `the_same_rule_written_twice_is_one_and_bad_rules_are_left_out`, all passing. Home is given to the rules
 rather than read from GLib, so the tests name it. Legacy's third test also checked a cache key the rules
@@ -428,7 +428,7 @@ asking again for a locked archive's password, which is never kept). Password fai
 kinds of their own (`passwordRequired`, `passwordIncorrect`). Tests: `tests/archives.rs`.
 
 Step (d): the preview lists an archive (ZIP, 7z, TAR, TAR.GZ) through the sandboxed reader
-(`asc-files-docs archive <format> <file>`, the engine's listing as nodes naming their parents) and
+(`nyx-files-docs archive <format> <file>`, the engine's listing as nodes naming their parents) and
 browses it folder by folder from "Contents", as legacy's did. A locked archive's listing says so; the
 preview does not ask for its password (legacy's did, for 7z archives whose names are locked too).
 
@@ -439,7 +439,7 @@ password, again when it was wrong; what was made is selected. Found on the way: 
 even a free name (`move_numbered_as` yields only numbered names), and the item menu could not be
 opened from the keyboard (now Menu or Shift+F10).
 
-Step (f): RAR. Legacy's separately licensed helper is `crates/asc-files-rar` (UnRAR; no other
+Step (f): RAR. Legacy's separately licensed helper is `crates/nyx-files-rar` (UnRAR; no other
 Files code linked; the member stream's format is the engine's `archive/rar_wire.rs`, shared as
 source). The engine runs it in a bubblewrap sandbox of its own (`archive/rar_stream.rs`: no
 network, nothing of the user's but the archive, read-only; address space, CPU time and file writes
@@ -458,7 +458,7 @@ write only then).
 `org.freedesktop.FileManager1` is the app's (`app/src/desktop/DesktopBus.cpp`, QtDBus), as legacy's
 was its GTK app's: ShowFolders, ShowItems and ShowItemProperties open a window per folder with the
 items selected (and Properties). Files is one process per session: it owns
-`io.github.design_nexus.ascendant.Files`, and a later launch hands its folders to it.
+`io.github.design_nexus.nyx.Files`, and a later launch hands its folders to it.
 
 | Legacy tests | Ported | Not ported, why |
 |---|---|---|
@@ -473,15 +473,15 @@ kind, count and locality; SaveFiles' destinations (a folder of the name refuses)
 number, cancellable, and the chooser ending once idle. Found on the way: a URI built through a
 string turned a name's byte 0xFF into UTF-8.
 
-The chooser itself (`app/src/portal/ChooserService.cpp`) is `asc-files --chooser`, a process of its own
-that xdg-desktop-portal starts (`org.freedesktop.impl.portal.desktop.asc_files`, version 4): OpenFile,
+The chooser itself (`app/src/portal/ChooserService.cpp`) is `nyx-files --chooser`, a process of its own
+that xdg-desktop-portal starts (`org.freedesktop.impl.portal.desktop.nyx_files`, version 4): OpenFile,
 SaveFile and SaveFiles become a Files window with a bar for the name, the caller's choices and
 filters (listed by the backend's new `globs`), answered with URIs, choices and the filter used;
 Escape or closing answers cancelled, replacing a file is asked first, and the caller can close the
 request. Tested over the session bus by hand (busctl) and in `tst_portal` without one. Found on the
 way: a filter changed while a folder was opening was dropped, and Return didn't confirm dialogs.
 `window_geometry` (9 tests) is `app/src/portal/Placement.cpp` with all nine (`tst_placement`, against a
-fake compositor socket): the chooser has its own window class, `asc-files-chooser`, which a Hyprland
+fake compositor socket): the chooser has its own window class, `nyx-files-chooser`, which a Hyprland
 rule centres, and a caller with one window lends the chooser its size. Legacy's `portal/dbus/tests.rs`
 tested ashpd's request plumbing, which QtDBus replaces; the requests over a real bus were checked by
 hand with busctl (Open, Save with a replace prompt, Escape).
@@ -506,7 +506,7 @@ own disk images, as other file managers do), and their menus mount, unlock (aski
 again if wrong), unmount, eject (everything on the drive unmounted and locked first, then ejected or
 powered off), rename and format (removable drives only, as FAT32, exFAT or NTFS where the tool is
 installed; quick or zeroing). Polkit asks where the system wants it. Checked against the real
-UDisks2 with a disk image (`tst_disks` with `ASC_FILES_LIVE_DISKS=1`).
+UDisks2 with a disk image (`tst_disks` with `NYX_FILES_LIVE_DISKS=1`).
 
 | Legacy tests | Ported | Not ported, why |
 |---|---|---|
@@ -517,7 +517,7 @@ app's, never the engine's or backend's): Connect to Server…, an address typed 
 on the command line mounts it (GIO's password and question prompts as Files dialogs: user, domain,
 anonymous, how long to remember), and opens it as the folder gvfs shows it as, which the engine browses
 as any other; connected servers are in Storage, with Disconnect. Checked for real through gvfs's local
-test backend (`tst_network` with `ASC_FILES_LIVE_NETWORK=1`) and against sshd (its refusal shown).
+test backend (`tst_network` with `NYX_FILES_LIVE_NETWORK=1`) and against sshd (its refusal shown).
 
 Cloud accounts are Nyx Cloud's (`io.github.design_nexus.nyx.Cloud1`, `app/src/desktop/Cloud.cpp`), as
 legacy listed them: every account with storage is in Storage, a click on one not connected mounts it
@@ -541,7 +541,7 @@ Space, v / V ranges that give back what they covered, Ctrl+A / Ctrl+R, Esc a ste
 VISUAL / chord / 10X pills. Part 2 adds the footer prompts: / ? and n N (find a name from the cursor;
 legacy's match highlights are not drawn), f (filter as typed), s (search below the folder, shown in the
 Search page rather than in place), z / Z (folders opened, `app/src/history/Visits`, kept in
-`$XDG_STATE_HOME/asc-files/visits.json`), a (exact name, trailing / for a folder), r / F2 (stem
+`$XDG_STATE_HOME/nyx-files/visits.json`), a (exact name, trailing / for a folder), r / F2 (stem
 selected), M / C and g Space through the folder picker (`FolderPicker`, off the UI thread, search's
 terms, closer and more visited first, path-like text moves where it searches, Tab writes the choice).
 Part 3 adds ; (the first ten custom actions offered for the
@@ -569,7 +569,7 @@ manager installs it (the update itself comes with item 12's packages).
 
 ## Engine gaps (item 11)
 
-AppImage icons: the document reader (`asc-files-docs cover appimage`) reads the SquashFS image after
+AppImage icons: the document reader (`nyx-files-docs cover appimage`) reads the SquashFS image after
 the ELF runtime in place with `backhand` (gzip, zstd, lz4) instead of legacy's `unsquashfs`, which the
 sandbox could not reach on NixOS and would have been another runtime dependency; `.DirIcon`, else the
 `.desktop` entry's icon, PNG or SVG. Legacy's 5 AppImage tests ported (the unsquashfs listing parser's
@@ -582,7 +582,7 @@ ImageMagick or gdk-pixbuf instead; nothing is demosaiced now, so a RAW without a
 thumbnail. `raw/tests.rs` covers byte orders, sub-IFDs, orientation, RAF, CR3 and malformed files.
 
 3D model thumbnails: an STL, or a 3MF without a picture of itself, is drawn by the document reader
-(`crates/asc-files-docs/src/model.rs`): legacy's parsers, limits and rasteriser, for thumbnails only (one
+(`crates/nyx-files-docs/src/model.rs`): legacy's parsers, limits and rasteriser, for thumbnails only (one
 front-left view, one palette, clear background). Legacy's model tests about parsing, limits and drawing
 are ported (8, with one new over a drawn cube); those about its preview pane's views, progress stages
 and messages are not (Files previews models through their thumbnails).
@@ -612,9 +612,9 @@ still what its copy read is deleted; where the flush fails, none is.
 
 ## Packaging (item 12)
 
-`cmake --install` (bin, libexec/asc-files helpers, desktop entry, icon, AppStream metainfo, the
-chooser's portal and D-Bus service) and `packaging/rpm/asc-files.spec`, built offline by
-`scripts/rpm.sh` from `git archive` and `cargo vendor`, with `asc-files-rar` as a subpackage under the
+`cmake --install` (bin, libexec/nyx-files helpers, desktop entry, icon, AppStream metainfo, the
+chooser's portal and D-Bus service) and `packaging/rpm/nyx-files.spec`, built offline by
+`scripts/rpm.sh` from `git archive` and `cargo vendor`, with `nyx-files-rar` as a subpackage under the
 UnRAR licence. CI builds the RPMs on Fedora 43, installs them and checks the files and `--version`.
 Becoming the default file manager stays Settings › Integrations' (it writes FileManager1 and the
 folder handler per user), since Nautilus ships a FileManager1 service of its own.

@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-import AscFiles
+import NyxFiles
 
 // The field an item's name is edited in, in place. It opens with the name before the extension
 // selected (all of a folder's); Enter keeps the new name, Escape or leaving it keeps the old.

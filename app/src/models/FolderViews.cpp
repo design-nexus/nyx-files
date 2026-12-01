@@ -19,7 +19,7 @@ FolderViews &FolderViews::shared() {
 
 QString FolderViews::filePath() {
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) +
-           QStringLiteral("/asc-files/folder-views.json");
+           QStringLiteral("/nyx-files/folder-views.json");
 }
 
 FolderViews::FolderViews() {

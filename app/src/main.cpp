@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Files: the Qt Quick app over `asc-files-backend`.
+//! Files: the Qt Quick app over `nyx-files-backend`.
 
 #include "app/Windows.h"
 #include "backend/BackendClient.h"
@@ -26,6 +26,7 @@
 #include "render/CodeHighlighter.h"
 #include "render/Preview.h"
 #include "settings/AppSettings.h"
+#include "settings/Migration.h"
 #include "theme/SystemTheme.h"
 #include "thumbnails/Thumbnails.h"
 #include "models/TrashModel.h"
@@ -43,13 +44,15 @@
 #include <QStandardPaths>
 #include <QTimer>
 
-Q_IMPORT_QML_PLUGIN(AscFilesPlugin)
+Q_IMPORT_QML_PLUGIN(NyxFilesPlugin)
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
-    QGuiApplication::setApplicationName(QStringLiteral("asc-files"));
+    QGuiApplication::setApplicationName(QStringLiteral("nyx-files"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Files"));
-    QGuiApplication::setDesktopFileName(QStringLiteral("asc-files"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("nyx-files"));
+    // Before anything reads the settings: what asc-files kept comes along.
+    Migration::run();
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     QGuiApplication::setApplicationVersion(AppSettings::shared().about().value(QStringLiteral("version")).toString());
@@ -103,14 +106,14 @@ int main(int argc, char *argv[]) {
     SystemTheme::registerType();
     AppSettings::registerType();
     Customizations::registerType();
-    qmlRegisterType<CodeHighlighter>("AscFiles.System", 1, 0, "CodeHighlighter");
-    qmlRegisterType<FolderPicker>("AscFiles.System", 1, 0, "FolderPicker");
-    qmlRegisterUncreatableType<Transfers>("AscFiles.System", 1, 0, "Transfers", QStringLiteral("The app makes the one Transfers."));
+    qmlRegisterType<CodeHighlighter>("NyxFiles.System", 1, 0, "CodeHighlighter");
+    qmlRegisterType<FolderPicker>("NyxFiles.System", 1, 0, "FolderPicker");
+    qmlRegisterUncreatableType<Transfers>("NyxFiles.System", 1, 0, "Transfers", QStringLiteral("The app makes the one Transfers."));
     // English plural forms, and the user's language where Files has it.
     QTranslator plurals;
-    if (plurals.load(QLocale(), QStringLiteral("asc-files"), QStringLiteral("_"), QStringLiteral(":/i18n"))) {
+    if (plurals.load(QLocale(), QStringLiteral("nyx-files"), QStringLiteral("_"), QStringLiteral(":/i18n"))) {
         app.installTranslator(&plurals);
-    } else if (plurals.load(QStringLiteral(":/i18n/asc-files_en"))) {
+    } else if (plurals.load(QStringLiteral(":/i18n/nyx-files_en"))) {
         app.installTranslator(&plurals);
     }
     QQmlApplicationEngine engine;
@@ -150,7 +153,7 @@ int main(int argc, char *argv[]) {
                          [&windows](Portal::ChooserJob *job) { windows.openChooser(job, job->folder()); });
         if (!bus.registerObject(QStringLiteral("/org/freedesktop/portal/desktop"), service,
                                 QDBusConnection::ExportScriptableSlots | QDBusConnection::ExportScriptableProperties) ||
-            !bus.registerService(QStringLiteral("org.freedesktop.impl.portal.desktop.asc_files"))) {
+            !bus.registerService(QStringLiteral("org.freedesktop.impl.portal.desktop.nyx_files"))) {
             qCritical("Files: the file chooser's bus name is taken or there is no session bus");
             return 1;
         }
@@ -172,7 +175,7 @@ int main(int argc, char *argv[]) {
             addresses.append(argument);
             continue;
         }
-        // As a launcher passes them (Exec=asc-files %U): file:// URIs; a file opens its folder.
+        // As a launcher passes them (Exec=nyx-files %U): file:// URIs; a file opens its folder.
         const QUrl url(argument);
         QString path = url.isLocalFile() ? url.toLocalFile() : argument;
         if (QFileInfo(path).isFile()) {

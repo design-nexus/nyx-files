@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // A server's request for a password, as GIO asks it: the user and domain where it needs them,
 // connecting anonymously where it allows that, and how long to remember the password.

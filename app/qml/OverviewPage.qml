@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // The Overview: files used lately, pinned folders and favorites, every drive with how full it is,
 // what is new in Downloads, and the Trash. Each card leads to its place.

@@ -38,7 +38,7 @@ private slots:
         // The same value again changes nothing.
         settings.setClicks(FolderViews::Icons, false, 1);
         QCOMPARE(changed.count(), 1);
-        QSettings file(QSettings::IniFormat, QSettings::UserScope, "asc-files", "asc-files");
+        QSettings file(QSettings::IniFormat, QSettings::UserScope, "nyx-files", "nyx-files");
         QCOMPARE(file.value("clicks/1/folders").toInt(), 1);
         settings.setClicks(FolderViews::Icons, false, 2);
         // Values out of range are refused or held.

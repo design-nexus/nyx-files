@@ -32,14 +32,14 @@ QString hashOf(const QByteArray &path) {
 }
 
 QString failPath(const QByteArray &path) {
-    return cacheRoot() + QStringLiteral("/fail/asc-files/") + hashOf(path) + QStringLiteral(".png");
+    return cacheRoot() + QStringLiteral("/fail/nyx-files/") + hashOf(path) + QStringLiteral(".png");
 }
 
 /// Writes `image` as the thumbnail of `path`, with the keys the standard asks for.
 void keep(QImage image, const QString &where, const QByteArray &path, qint64 mtime) {
     image.setText(QStringLiteral("Thumb::URI"), QString::fromLatin1(uriOf(path)));
     image.setText(QStringLiteral("Thumb::MTime"), QString::number(mtime));
-    image.setText(QStringLiteral("Software"), QStringLiteral("Files (asc-files)"));
+    image.setText(QStringLiteral("Software"), QStringLiteral("Files (nyx-files)"));
     QDir().mkpath(QFileInfo(where).path());
     // Written whole and renamed into place, as the standard asks, with only the owner allowed in.
     QSaveFile file(where);

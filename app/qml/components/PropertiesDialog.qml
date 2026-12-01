@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // Properties of one item, as legacy Files showed them: what it is, where, how big (a folder
 // counted as you watch), when it changed, what opens it, and who may read, write and run it.

@@ -12,7 +12,7 @@
 #include <QTemporaryDir>
 #include <QtEndian>
 
-Q_IMPORT_QML_PLUGIN(AscFilesPlugin)
+Q_IMPORT_QML_PLUGIN(NyxFilesPlugin)
 
 namespace {
 
@@ -46,7 +46,7 @@ private slots:
         file.write(silence());
         file.close();
         QQmlEngine engine;
-        QQmlComponent component(&engine, QStringLiteral("AscFiles"), QStringLiteral("MediaView"));
+        QQmlComponent component(&engine, QStringLiteral("NyxFiles"), QStringLiteral("MediaView"));
         std::unique_ptr<QObject> view(component.createWithInitialProperties({{"path", file.fileName()}}));
         QVERIFY2(view, qPrintable(component.errorString()));
         auto *player = view->findChild<QObject *>(QStringLiteral("mediaPlayer"));

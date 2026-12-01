@@ -2,8 +2,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-import AscFiles
-import AscFiles.System
+import NyxFiles
+import NyxFiles.System
 
 // One entry in List view: icon and name, then Mode (octal, symbolic on hover), Size (right
 // aligned, tabular figures), Kind and Modified. A row whose page has not arrived shows its place.

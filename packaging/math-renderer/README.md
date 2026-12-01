@@ -1,7 +1,7 @@
 # Offline equation renderer
 
-`crates/asc-files-docs/data/math-renderer.js` is a reproducible, bundled MathJax 4.1.3 renderer with
-MathJax's TeX SVG font data. It is compiled into the document reader, asc-files-docs; Node/npm are needed only
+`crates/nyx-files-docs/data/math-renderer.js` is a reproducible, bundled MathJax 4.1.3 renderer with
+MathJax's TeX SVG font data. It is compiled into the document reader, nyx-files-docs; Node/npm are needed only
 when deliberately regenerating the bundle, never for application builds or previews.
 The exact build inputs are in `package-lock.json`.
 
@@ -27,4 +27,4 @@ when rasterizing the result. Unsupported extensions and input limits produce a
 readable source fallback.
 
 MathJax and its TeX SVG font data are Apache-2.0 licensed. See
-`../../crates/asc-files-docs/data/licenses/MathJax-Apache-2.0.txt` and `../../THIRD_PARTY_LICENSES.md`.
+`../../crates/nyx-files-docs/data/licenses/MathJax-Apache-2.0.txt` and `../../THIRD_PARTY_LICENSES.md`.

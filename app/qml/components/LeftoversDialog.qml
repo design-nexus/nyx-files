@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-import AscFiles
+import NyxFiles
 
 // What an interrupted operation (a crash, an unplugged drive) left beside the folder: originals
 // a replace or merge had set aside. Each can be put back under its names; an original whose
