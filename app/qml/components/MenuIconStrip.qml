@@ -6,7 +6,7 @@ import QtQuick.Layouts
 import NyxFiles
 
 // The row of icon buttons at the top of a ContextMenu (Cut, Copy, Rename, …), as legacy Files had:
-// equal widths, the label and key as the tooltip, a separator under it.
+// equal widths, the label and key as the tooltip, a gap under it.
 // `buttons`: [{ icon, label, shortcut, danger, enabled, visible, run }].
 MenuItem {
     id: strip
@@ -17,7 +17,7 @@ MenuItem {
     hoverEnabled: false
     enabled: true
     implicitWidth: 220
-    implicitHeight: visible ? 32 + 9 : 0
+    implicitHeight: visible ? 32 + 10 : 0
     height: implicitHeight
     padding: 0
     indicator: Item {}
@@ -47,13 +47,6 @@ MenuItem {
                     }
                 }
             }
-        }
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.leftMargin: 2
-            Layout.rightMargin: 2
-            implicitHeight: 1
-            color: Theme.panelEdge
         }
     }
 }

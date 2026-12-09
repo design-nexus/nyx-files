@@ -19,8 +19,10 @@ MenuItem {
     property bool danger: false
     readonly property color ink: !enabled ? Theme.textDisabled : danger ? Theme.danger : Theme.text
 
+    // A submenu with nothing to offer here (Open with for a folder) isn't shown, as legacy's wasn't.
+    visible: subMenu === null || subMenu.enabled
     implicitWidth: Math.max(220, leftPadding + contentItem.implicitWidth + rightPadding)
-    implicitHeight: visible ? Math.round(30 * Math.max(1, Theme.scale)) : 0
+    implicitHeight: visible ? Math.round(33 * Math.max(1, Theme.scale)) : 0
     height: visible ? implicitHeight : 0
     leftPadding: 10
     rightPadding: 10
@@ -66,9 +68,10 @@ MenuItem {
         }
         Icon {
             visible: entry.subMenu !== null
-            name: "pan-end-symbolic"
-            path: "m6 4 4 4-4 4"
-            size: 12
+            Layout.leftMargin: 16
+            name: "go-next-symbolic"
+            path: "M3 8h10M9 4l4 4-4 4"
+            size: 14
             color: Theme.textMute
         }
     }

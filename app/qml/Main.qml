@@ -1065,7 +1065,7 @@ ApplicationWindow {
             buttons: [
                 { icon: "edit-cut-symbolic", label: qsTr("Cut"), shortcut: "Ctrl+X", run: () => window.ops.copy(window.folderModel, true) },
                 { icon: "edit-copy-symbolic", label: qsTr("Copy"), shortcut: "Ctrl+C", run: () => window.ops.copy(window.folderModel, false) },
-                { icon: "edit-paste-symbolic", label: qsTr("Paste into Folder"), visible: itemMenu.single && itemMenu.folder, enabled: window.ops.canPaste,
+                { icon: "edit-paste-symbolic", label: qsTr("Paste into folder"), visible: itemMenu.single && itemMenu.folder, enabled: window.ops.canPaste,
                   run: () => { const row = itemMenu.row; if (window.disks) window.disks.remember(window.folderModel.pathAt(row)); window.ops.paste(window.folderModel, row) } },
                 { icon: "document-edit-symbolic", label: qsTr("Rename…"), shortcut: "F2", visible: itemMenu.single, run: () => folderView.startRename() },
                 { icon: "user-trash-symbolic", label: qsTr("Move to Trash"), shortcut: "Delete", danger: true, run: () => window.ops.trash(window.folderModel) }
@@ -1079,25 +1079,28 @@ ApplicationWindow {
             onTriggered: itemMenu.folder ? window.openRow(itemMenu.row) : window.ops.open(itemMenu.path)
         }
         MenuRow {
-            text: qsTr("Open in New Tab")
+            text: qsTr("New Tab")
             iconName: "tab-new-symbolic"
+            shortcut: "Ctrl+Enter"
             visible: itemMenu.single && itemMenu.folder
             onTriggered: window.tabs.openTab(itemMenu.path)
         }
         MenuRow {
-            text: qsTr("Open in New Window")
+            text: qsTr("New Window")
             iconName: "window-new-symbolic"
             visible: itemMenu.single && itemMenu.folder && window.windows !== null
             onTriggered: window.windows.open([itemMenu.path])
         }
+        // Open with: for files only, as legacy offered it.
         OpenWithMenu {
             id: itemOpenWith
+            enabled: !itemMenu.anyFolder
             apps: window.apps
             onOthersRequested: (paths) => openWithDialog.ask(paths)
             onFailed: (message) => notice.show(message)
         }
         MenuRow {
-            text: qsTr("Quick Preview")
+            text: qsTr("Quick preview")
             iconName: "view-reveal-symbolic"
             shortcut: "Space"
             visible: itemMenu.single && !itemMenu.folder
@@ -1119,10 +1122,11 @@ ApplicationWindow {
         MenuRow {
             text: qsTr("Duplicate")
             iconName: "edit-copy-symbolic"
+            shortcut: "Ctrl+D"
             onTriggered: window.ops.duplicate(window.folderModel)
         }
         ContextMenu {
-            title: qsTr("Copy and Move")
+            title: qsTr("Copy and move")
             iconName: "go-jump-symbolic"
             MenuRow { text: qsTr("Move to…"); iconName: "go-jump-symbolic"; onTriggered: transferTo.ask(itemMenu.paths, true) }
             MenuRow { text: qsTr("Copy to…"); iconName: "edit-copy-symbolic"; onTriggered: transferTo.ask(itemMenu.paths, false) }
@@ -1156,21 +1160,34 @@ ApplicationWindow {
                     onObjectRemoved: (index, item) => sendTo.removeItem(item)
                 }
             }
-            MenuRow { text: qsTr("New Folder with Selection"); iconName: "folder-new-symbolic"; onTriggered: window.ops.folderWithSelection(window.folderModel) }
+            MenuRow { text: qsTr("New Folder with Selection"); iconName: "folder-new-symbolic"; shortcut: "Ctrl+Alt+N"; onTriggered: window.ops.folderWithSelection(window.folderModel) }
         }
         ContextMenu {
-            title: qsTr("Copy as Text")
+            title: qsTr("Copy as text")
             iconName: "edit-copy-symbolic"
-            MenuRow { text: itemMenu.paths.length > 1 ? qsTr("Copy Paths") : qsTr("Copy Path"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyPathText(itemMenu.paths) }
-            MenuRow { text: itemMenu.paths.length > 1 ? qsTr("Copy Names") : qsTr("Copy Name"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyNameText(itemMenu.paths) }
+            MenuRow { text: itemMenu.paths.length > 1 ? qsTr("Copy paths") : qsTr("Copy path"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyPathText(itemMenu.paths) }
+            MenuRow { text: itemMenu.paths.length > 1 ? qsTr("Copy names") : qsTr("Copy name"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyNameText(itemMenu.paths) }
         }
-        ContextMenu {
-            title: qsTr("Archive")
+        // Archive: a submenu when there's something to extract, else just Compress, as legacy.
+        MenuRow {
+            text: qsTr("Compress…")
             iconName: "package-x-generic-symbolic"
-            MenuRow { text: qsTr("Compress…"); iconName: "package-x-generic-symbolic"; onTriggered: compressDialog.ask(itemMenu.paths) }
-            MenuRow { text: qsTr("Extract Here"); iconName: "document-open-symbolic"; visible: itemMenu.archive; onTriggered: window.ops.extract(itemMenu.path) }
-            MenuRow { text: qsTr("Extract To…"); iconName: "folder-open-symbolic"; visible: itemMenu.archive; onTriggered: extractTo.ask(itemMenu.path) }
+            visible: !itemMenu.archive
+            onTriggered: compressDialog.ask(itemMenu.paths)
         }
+        Instantiator {
+            model: itemMenu.archive ? 1 : 0
+            delegate: ContextMenu {
+                title: qsTr("Archive")
+                iconName: "package-x-generic-symbolic"
+                MenuRow { text: qsTr("Compress…"); iconName: "package-x-generic-symbolic"; onTriggered: compressDialog.ask(itemMenu.paths) }
+                MenuRow { text: qsTr("Extract here"); iconName: "document-open-symbolic"; onTriggered: window.ops.extract(itemMenu.path) }
+                MenuRow { text: qsTr("Extract to…"); iconName: "folder-open-symbolic"; onTriggered: extractTo.ask(itemMenu.path) }
+            }
+            onObjectAdded: (index, menu) => itemMenu.insertMenu(itemMenu.indexOf(itemArchiveAt), menu)
+            onObjectRemoved: (index, menu) => itemMenu.removeMenu(menu)
+        }
+        MenuRow { id: itemArchiveAt; visible: false }
         // The user's actions: those placed at the top level, then the rest under Actions.
         Instantiator {
             model: window.topActions
@@ -1197,7 +1214,7 @@ ApplicationWindow {
         }
         MenuRule {}
         MenuRow {
-            text: window.places.isPinned(itemMenu.path) ? qsTr("Unpin from Sidebar") : qsTr("Pin to Sidebar")
+            text: window.places.isPinned(itemMenu.path) ? qsTr("Unpin from sidebar") : qsTr("Pin to sidebar")
             iconName: "view-pin-symbolic"
             visible: itemMenu.single && itemMenu.folder
             onTriggered: window.places.isPinned(itemMenu.path) ? window.places.unpin(itemMenu.path) : window.places.pin(itemMenu.path)
@@ -1226,7 +1243,7 @@ ApplicationWindow {
         }
         MenuRule {}
         MenuRow {
-            text: qsTr("Delete without Trash…")
+            text: qsTr("Delete without Trash")
             iconName: "edit-delete-symbolic"
             shortcut: "Shift+Delete"
             danger: true
@@ -1249,7 +1266,7 @@ ApplicationWindow {
                 { icon: "document-new-symbolic", label: qsTr("New File…"), run: () => window.ops.create(window.folderModel, false) },
                 { icon: "edit-paste-symbolic", label: qsTr("Paste"), shortcut: "Ctrl+V", enabled: window.ops.canPaste, run: () => window.pasteHere() },
                 { icon: "edit-select-all-symbolic", label: qsTr("Select All"), shortcut: "Ctrl+A", run: () => window.folderModel.selectAll() },
-                { icon: "view-refresh-symbolic", label: qsTr("Refresh"), shortcut: "Ctrl+R", run: () => window.folderModel.refresh() }
+                { icon: "view-refresh-symbolic", label: qsTr("Refresh"), shortcut: "F5", run: () => window.folderModel.refresh() }
             ]
         }
         MenuRow {
@@ -1261,32 +1278,16 @@ ApplicationWindow {
         MenuRow {
             text: qsTr("New Window")
             iconName: "window-new-symbolic"
-            shortcut: "Ctrl+N"
             visible: window.windows !== null
             onTriggered: window.windows.open([window.browser.location])
         }
-        MenuRow { text: qsTr("Copy Path"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyPathText([window.browser.location]) }
+        MenuRow { text: qsTr("Copy path"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyPathText([window.browser.location]) }
         MenuRow {
-            text: qsTr("Show Hidden Files")
+            text: qsTr("Show hidden files")
             shortcut: "Ctrl+H"
             checkable: true
             checked: window.folderModel !== null && window.folderModel.showHidden
             onTriggered: window.folderModel.showHidden = !window.folderModel.showHidden
-        }
-        MenuRule {}
-        MenuRow {
-            text: window.ops.undoLabel.length > 0 ? qsTr("Undo %1").arg(window.ops.undoLabel) : qsTr("Undo")
-            iconName: "edit-undo-symbolic"
-            shortcut: "Ctrl+Z"
-            enabled: window.ops.undoLabel.length > 0
-            onTriggered: window.ops.undo()
-        }
-        MenuRow {
-            text: window.ops.redoLabel.length > 0 ? qsTr("Redo %1").arg(window.ops.redoLabel) : qsTr("Redo")
-            iconName: "edit-redo-symbolic"
-            shortcut: "Ctrl+Shift+Z"
-            enabled: window.ops.redoLabel.length > 0
-            onTriggered: window.ops.redo()
         }
         MenuRule { visible: window.actions.offered.length > 0 }
         Instantiator {
@@ -1603,7 +1604,17 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+Tab"; onActivated: window.tabs.next() }
     Shortcut { sequence: "Ctrl+Shift+Tab"; onActivated: window.tabs.previous() }
     Shortcut { sequence: "Ctrl+B"; onActivated: window.places.stepMode() }
-    Shortcut { sequence: "Ctrl+R"; enabled: window.inFolder; onActivated: window.folderModel.refresh() }
+    Shortcut { sequences: ["Ctrl+R"]; enabled: window.inFolder; onActivated: window.folderModel.refresh() }
+    // Legacy's keys: F5 refreshes (Dual Pane keeps it for copying across), Ctrl+D duplicates,
+    // Ctrl+Enter opens a folder in a new tab, Ctrl+Alt+N puts the selection in a new folder.
+    Shortcut { sequence: "F5"; enabled: window.inFolder && !window.dualPane; onActivated: window.folderModel.refresh() }
+    Shortcut { sequence: "Ctrl+D"; enabled: window.inFolder && window.selectionCount > 0; onActivated: window.ops.duplicate(window.folderModel) }
+    Shortcut { sequence: "Ctrl+Alt+N"; enabled: window.inFolder && window.selectionCount > 0; onActivated: window.ops.folderWithSelection(window.folderModel) }
+    Shortcut {
+        sequences: ["Ctrl+Return", "Ctrl+Enter"]
+        enabled: window.inFolder && window.selectionCount === 1 && window.folderModel.isFolder(window.folderModel.selectedRows()[0])
+        onActivated: window.tabs.openTab(window.folderModel.selectedPaths()[0])
+    }
     Shortcut { sequence: "Ctrl+H"; onActivated: window.folderModel.showHidden = !window.folderModel.showHidden }
     Shortcut { sequences: [StandardKey.Copy]; enabled: window.selectionCount > 0; onActivated: window.ops.copy(window.folderModel, false) }
     Shortcut { sequences: [StandardKey.Cut]; enabled: window.selectionCount > 0; onActivated: window.ops.copy(window.folderModel, true) }

@@ -4,16 +4,10 @@ import QtQuick.Controls.Basic
 
 import NyxFiles
 
-// A ContextMenu's separator in the Files look.
+// A ContextMenu's separator: a gap between groups, as legacy's menus had (no line).
 MenuSeparator {
-    topPadding: 4
-    bottomPadding: 4
-    leftPadding: 6
-    rightPadding: 6
-    implicitHeight: visible ? topPadding + bottomPadding + 1 : 0
+    padding: 0
+    implicitHeight: visible ? 10 : 0
     height: implicitHeight
-    contentItem: Rectangle {
-        implicitHeight: 1
-        color: Theme.panelEdge
-    }
+    contentItem: Item {}
 }
