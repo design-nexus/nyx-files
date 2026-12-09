@@ -88,6 +88,8 @@ QtObject {
     readonly property real small: 9 * scale             // 12 px
     readonly property real tiny: 8.625 * scale          // 11.5 px, headings and column titles
     readonly property real title: 10.875 * scale        // 14.5 px, the app name
+    /// Settings' text, a little larger than the window's so its long descriptions read easily.
+    readonly property real settingsScale: 1.12
 
     // Shape and rhythm, by the suite's density.
     readonly property bool compact: SystemTheme.density === "compact"

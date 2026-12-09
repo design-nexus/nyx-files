@@ -245,7 +245,8 @@ ApplicationWindow {
                     }
                 }
             }
-            Button { id: newButton; Layout.leftMargin: 12; text: qsTr("New"); menu: true; iconName: "folder-new-symbolic"; onClicked: newMenu.popup(newButton, 0, newButton.height + 4); iconPath: "M2 4.2c0-.6.5-1.2 1.2-1.2h3.3l1.5 1.5h4.8c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2zM8 7v4M6 9h4" }
+            // A file chooser offers a folder only, as legacy's did: New folder (Ctrl+Shift+N).
+            Button { id: newButton; Layout.leftMargin: 12; text: window.chooser ? qsTr("New folder") : qsTr("New"); menu: !window.chooser; iconName: "folder-new-symbolic"; ToolTip.text: window.chooser ? qsTr("New folder (Ctrl+Shift+N)") : ""; ToolTip.visible: hovered && ToolTip.text.length > 0; ToolTip.delay: 600; onClicked: window.chooser ? window.ops.create(window.folderModel, true) : newMenu.popup(newButton, 0, newButton.height + 4); iconPath: "M2 4.2c0-.6.5-1.2 1.2-1.2h3.3l1.5 1.5h4.8c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2zM8 7v4M6 9h4" }
             Rectangle {
                 Layout.leftMargin: 12
                 color: Theme.field; radius: Theme.radius
@@ -478,6 +479,7 @@ ApplicationWindow {
                                     onFileActivated: (path) => window.openFile(path)
                                     onPathMenuRequested: (path, isFolder) => pathMenu.show(path, isFolder)
                                     onDropped: (result, target) => window.dropped(result, target)
+                                    onColumnsRequested: columnsPopup.openHere()
                                     onSelectionAction: (what) => {
                                         const paths = window.folderModel.selectedPaths()
                                         if (what === "copy") window.ops.copy(window.folderModel, false)
@@ -860,6 +862,7 @@ ApplicationWindow {
         function onFailed(message) { notice.show(message) }
     }
     ConfirmDialog { id: confirm; objectName: "confirmDialog" }
+    ColumnsPopup { id: columnsPopup; objectName: "columnsPopup" }
     // 10xer mode's keys, which the views send their keys to first while it is on.
     readonly property var tenxer: tenxerKeys
     /// The preview shown: in the panel, or the popup.
@@ -1485,25 +1488,12 @@ ApplicationWindow {
             checked: window.folderModel !== null && window.folderModel.showHidden
             onTriggered: window.folderModel.showHidden = !window.folderModel.showHidden
         }
-        // Columns: which List shows, as legacy's.
-        ContextMenu {
-            title: qsTr("Columns")
+        // Columns: List's columns shown, in legacy's popover where the menu was.
+        MenuRow {
+            text: qsTr("Columns")
             iconName: "view-list-symbolic"
-            enabled: window.tabBrowser !== null && window.tabBrowser.view === 0
-            Repeater {
-                model: [{ key: "mode", label: qsTr("Mode") }, { key: "size", label: qsTr("Size") },
-                        { key: "kind", label: qsTr("Kind") }, { key: "modified", label: qsTr("Modified") }]
-                MenuRow {
-                    required property var modelData
-                    text: modelData.label
-                    checkable: true
-                    checked: AppSettings.listColumns.some(column => column.key === modelData.key && column.shown !== false)
-                    onTriggered: AppSettings.listColumns = AppSettings.listColumns.map(column => column.key !== modelData.key ? column
-                        : Object.assign({}, column, { shown: column.shown === false }))
-                }
-            }
-            MenuRule {}
-            MenuRow { text: qsTr("Reset columns"); iconName: "view-refresh-symbolic"; onTriggered: AppSettings.resetListColumns() }
+            visible: window.tabBrowser !== null && window.tabBrowser.view === 0
+            onTriggered: columnsPopup.openHere()
         }
         MenuRule { visible: window.actions.offered.length > 0 }
         Instantiator {
@@ -1588,13 +1578,17 @@ ApplicationWindow {
         MenuRow { text: qsTr("Preview as Panel"); checkable: true; checked: window.previewAsPanel; onTriggered: AppSettings.previewStyle = "panel" }
         MenuRule {}
         ContextMenu {
+            id: sortSubmenu
             title: qsTr("Sort")
             iconName: "view-sort-ascending-symbolic"
             enabled: window.inFolder
-            Repeater {
+            // A Menu lays out the rows an Instantiator puts in (not a Repeater's).
+            Instantiator {
                 model: [{ key: "name", label: qsTr("By Name") }, { key: "size", label: qsTr("By Size") },
                         { key: "type", label: qsTr("By Kind") }, { key: "modified", label: qsTr("By Modified") }]
-                MenuRow {
+                onObjectAdded: (index, item) => sortSubmenu.insertItem(index, item)
+                onObjectRemoved: (index, item) => sortSubmenu.removeItem(item)
+                delegate: MenuRow {
                     required property var modelData
                     text: modelData.label
                     checkable: true

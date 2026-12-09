@@ -182,14 +182,14 @@ Popup {
         leftPadding: 10
         color: Theme.text
         font.family: Theme.family
-        font.pointSize: Theme.body
+        font.pointSize: Theme.body * Theme.settingsScale
         placeholderTextColor: Theme.textMute
         background: Rectangle { radius: Theme.radius; color: Theme.field; border.width: 1; border.color: parent.activeFocus ? Theme.selectionEdge : Theme.panelEdge }
     }
     component Label: Text {
         color: Theme.textDim
         font.family: Theme.family
-        font.pointSize: Theme.small
+        font.pointSize: Theme.small * Theme.settingsScale
     }
 
     contentItem: ColumnLayout {
@@ -204,7 +204,7 @@ Popup {
                 elide: Text.ElideRight
                 color: Theme.text
                 font.family: Theme.family
-                font.pointSize: Theme.title
+                font.pointSize: Theme.title * Theme.settingsScale
                 font.weight: Font.DemiBold
             }
             Segmented {
@@ -295,7 +295,7 @@ Popup {
                         wrapMode: TextEdit.NoWrap
                         color: Theme.text
                         font.family: Theme.monoFamily
-                        font.pointSize: Theme.small
+                        font.pointSize: Theme.small * Theme.settingsScale
                         background: Rectangle { radius: Theme.radius; color: Theme.field; border.width: 1; border.color: Theme.panelEdge }
                     }
                 }
@@ -316,7 +316,7 @@ Popup {
                         onTextChanged: if (activeFocus) editor.args = text
                         color: Theme.text
                         font.family: Theme.monoFamily
-                        font.pointSize: Theme.small
+                        font.pointSize: Theme.small * Theme.settingsScale
                         background: Rectangle { radius: Theme.radius; color: Theme.field; border.width: 1; border.color: Theme.panelEdge }
                     }
                 }
@@ -394,7 +394,7 @@ Popup {
             wrapMode: Text.Wrap
             color: Theme.danger
             font.family: Theme.family
-            font.pointSize: Theme.small
+            font.pointSize: Theme.small * Theme.settingsScale
         }
         RowLayout {
             Layout.fillWidth: true
@@ -424,7 +424,7 @@ Popup {
             text: bit.text
             color: bit.checked ? Theme.text : Theme.textDim
             font.family: Theme.family
-            font.pointSize: Theme.small
+            font.pointSize: Theme.small * Theme.settingsScale
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }

@@ -27,17 +27,19 @@ Popup {
     property string currentFolder
     property int page: 0
 
+    // Each page's icon, as legacy's Settings had (General keeps the sliders Files uses for
+    // Settings: the theme's system emblem draws a sun).
     readonly property var pages: [
-        { title: qsTr("General"), detail: qsTr("Start folder, tabs, dates") },
-        { title: qsTr("Browsing"), detail: qsTr("Opening items, views, sorting") },
-        { title: qsTr("Sidebar"), detail: qsTr("Places shown, colours") },
-        { title: qsTr("Search"), detail: qsTr("Typing to filter, limits, exclusions") },
-        { title: qsTr("Transfers"), detail: qsTr("Dropping files") },
-        { title: qsTr("Actions"), detail: qsTr("Your own commands for files") },
-        { title: qsTr("Previews"), detail: qsTr("Preview style, thumbnails") },
-        { title: qsTr("Appearance"), detail: qsTr("Theme, accent, text size") },
-        { title: qsTr("Integrations"), detail: qsTr("File chooser, file manager") },
-        { title: qsTr("About"), detail: qsTr("Version, diagnostics") }
+        { title: qsTr("General"), detail: qsTr("Start folder, tabs, dates"), icon: "", path: "M2.5 5h7M12.5 5h1M2.5 11h1M6.5 11h7M11 3.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM5 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" },
+        { title: qsTr("Browsing"), detail: qsTr("Opening items, views, sorting"), icon: "folder-symbolic" },
+        { title: qsTr("Sidebar"), detail: qsTr("Places shown, colours"), icon: "sidebar-show-symbolic" },
+        { title: qsTr("Search"), detail: qsTr("Typing to filter, limits, exclusions"), icon: "system-search-symbolic" },
+        { title: qsTr("Transfers"), detail: qsTr("Dropping files"), icon: "folder-download-symbolic" },
+        { title: qsTr("Actions"), detail: qsTr("Your own commands for files"), icon: "system-run-symbolic" },
+        { title: qsTr("Previews"), detail: qsTr("Preview style, thumbnails"), icon: "view-reveal-symbolic" },
+        { title: qsTr("Appearance"), detail: qsTr("Theme, accent, text size"), icon: "preferences-desktop-appearance-symbolic" },
+        { title: qsTr("Integrations"), detail: qsTr("File chooser, file manager"), icon: "application-x-addon-symbolic" },
+        { title: qsTr("About"), detail: qsTr("Version, diagnostics"), icon: "help-about-symbolic" }
     ]
     readonly property var viewOptions: [
         { label: qsTr("List"), value: 0 }, { label: qsTr("Icons"), value: 1 }, { label: qsTr("Columns"), value: 2 },
@@ -60,6 +62,8 @@ Popup {
 
     contentItem: RowLayout {
         spacing: 0
+        Accessible.role: Accessible.Dialog
+        Accessible.name: qsTr("Settings")
 
         // Pages
         Rectangle {
@@ -78,7 +82,7 @@ Popup {
                     text: qsTr("Settings")
                     color: Theme.text
                     font.family: Theme.family
-                    font.pointSize: Theme.title
+                    font.pointSize: Theme.title * Theme.settingsScale
                     font.weight: Font.DemiBold
                 }
                 Repeater {
@@ -89,34 +93,42 @@ Popup {
                         required property var modelData
                         objectName: "settingsPage" + index
                         Layout.fillWidth: true
-                        implicitHeight: 48
+                        implicitHeight: 52
                         Accessible.name: modelData.title
                         onClicked: dialog.page = index
                         background: Rectangle {
                             radius: Theme.radius
                             color: dialog.page === pageButton.index ? Theme.selection : pageButton.hovered ? Theme.hover : "transparent"
                         }
-                        contentItem: ColumnLayout {
-        Accessible.role: Accessible.Dialog
-        Accessible.name: qsTr("Settings")
+                        contentItem: RowLayout {
+                          spacing: 10
+                          Icon {
+                            Layout.leftMargin: 10
+                            Layout.alignment: Qt.AlignVCenter
+                            name: pageButton.modelData.icon
+                            path: pageButton.modelData.path || ""
+                            color: dialog.page === pageButton.index ? Theme.accentText : Theme.textDim
+                            size: 18
+                          }
+                          ColumnLayout {
+                            Layout.fillWidth: true
                             spacing: 1
                             Text {
-                                Layout.leftMargin: 10
                                 text: pageButton.modelData.title
                                 color: Theme.text
                                 font.family: Theme.family
-                                font.pointSize: Theme.body
+                                font.pointSize: Theme.body * Theme.settingsScale
                                 font.weight: dialog.page === pageButton.index ? Font.DemiBold : Font.Normal
                             }
                             Text {
-                                Layout.leftMargin: 10
                                 Layout.fillWidth: true
                                 text: pageButton.modelData.detail
                                 elide: Text.ElideRight
                                 color: Theme.textMute
                                 font.family: Theme.family
-                                font.pointSize: Theme.small
+                                font.pointSize: Theme.small * Theme.settingsScale
                             }
+                          }
                         }
                     }
                 }
@@ -140,7 +152,7 @@ Popup {
                     text: dialog.pages[dialog.page].title
                     color: Theme.text
                     font.family: Theme.family
-                    font.pointSize: Theme.title
+                    font.pointSize: Theme.title * Theme.settingsScale
                     font.weight: Font.DemiBold
                 }
                 IconButton { label: qsTr("Close"); iconPath: "m4 4 8 8M12 4l-8 8"; onClicked: dialog.close() }
@@ -195,6 +207,7 @@ Popup {
                     title: qsTr("Modified date format")
                     description: qsTr("How modified times appear in lists and details.")
                     Segmented {
+                        textScale: Theme.settingsScale
                         options: [
                             { label: AppSettings.dateExample("relative"), value: "relative" },
                             { label: AppSettings.dateExample("iso"), value: "iso" },
@@ -227,14 +240,16 @@ Popup {
                         divided: index > 0
                         title: qsTr("%1 view").arg(modelData.label)
                         description: qsTr("Files and folders open with a single or a double click.")
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Files"); color: Theme.textMute; font.family: Theme.family; font.pointSize: Theme.small }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Files"); color: Theme.textMute; font.family: Theme.family; font.pointSize: Theme.small * Theme.settingsScale }
                         Segmented {
+                        textScale: Theme.settingsScale
                             options: dialog.clickOptions
                             value: AppSettings.clickCounts[clicksRow.modelData.value + "/files"]
                             onPicked: (count) => AppSettings.setClicks(clicksRow.modelData.value, true, count)
                         }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Folders"); color: Theme.textMute; font.family: Theme.family; font.pointSize: Theme.small }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Folders"); color: Theme.textMute; font.family: Theme.family; font.pointSize: Theme.small * Theme.settingsScale }
                         Segmented {
+                        textScale: Theme.settingsScale
                             options: dialog.clickOptions
                             value: AppSettings.clickCounts[clicksRow.modelData.value + "/folders"]
                             onPicked: (count) => AppSettings.setClicks(clicksRow.modelData.value, false, count)
@@ -262,12 +277,14 @@ Popup {
                 SettingRow {
                     title: qsTr("Default view")
                     description: qsTr("New tabs open in this view. Folders without their own keep the view you are in.")
-                    Segmented { options: dialog.viewOptions; value: AppSettings.defaultView; onPicked: (view) => AppSettings.defaultView = view }
+                    Segmented {
+                        textScale: Theme.settingsScale; options: dialog.viewOptions; value: AppSettings.defaultView; onPicked: (view) => AppSettings.defaultView = view }
                 }
                 SettingRow {
                     title: qsTr("Default sort")
                     description: qsTr("Folders without their own sort use this order.")
                     Segmented {
+                        textScale: Theme.settingsScale
                         options: [
                             { label: qsTr("Name"), value: "name" }, { label: qsTr("Size"), value: "size" },
                             { label: qsTr("Modified"), value: "modified" }, { label: qsTr("Type"), value: "type" }
@@ -279,6 +296,7 @@ Popup {
                 SettingRow {
                     title: qsTr("Default sort direction")
                     Segmented {
+                        textScale: Theme.settingsScale
                         options: [{ label: qsTr("Ascending"), value: false }, { label: qsTr("Descending"), value: true }]
                         value: AppSettings.defaultDescending
                         onPicked: (descending) => AppSettings.defaultDescending = descending
@@ -373,6 +391,7 @@ Popup {
                     title: qsTr("Search time limit")
                     description: qsTr("A search stops after this long. Slow or network drives need longer to look through every folder.")
                     Segmented {
+                        textScale: Theme.settingsScale
                         options: [
                             { label: qsTr("10 s"), value: 10 }, { label: qsTr("30 s"), value: 30 }, { label: qsTr("1 min"), value: 60 },
                             { label: qsTr("5 min"), value: 300 }, { label: qsTr("15 min"), value: 900 }, { label: qsTr("No limit"), value: 0 }
@@ -385,6 +404,7 @@ Popup {
                     title: qsTr("Search entry limit")
                     description: qsTr("A search stops after looking at this many files and folders. Higher limits use more memory.")
                     Segmented {
+                        textScale: Theme.settingsScale
                         options: [
                             { label: Number(200000).toLocaleString(Qt.locale(), "f", 0), value: 200000 },
                             { label: Number(500000).toLocaleString(Qt.locale(), "f", 0), value: 500000 },
@@ -426,7 +446,7 @@ Popup {
                         height: 30
                         color: Theme.text
                         font.family: Theme.family
-                        font.pointSize: Theme.body
+                        font.pointSize: Theme.body * Theme.settingsScale
                         placeholderText: qsTr("Folder name or path")
                         placeholderTextColor: Theme.textMute
                         leftPadding: 10
@@ -454,6 +474,7 @@ Popup {
                     title: qsTr("Dropping onto another drive")
                     description: qsTr("On the same drive, a drop moves. Onto another drive or a share, it does this.")
                     Segmented {
+                        textScale: Theme.settingsScale
                         options: [{ label: qsTr("Copy"), value: "copy" }, { label: qsTr("Move"), value: "move" }, { label: qsTr("Ask"), value: "ask" }]
                         value: AppSettings.crossDriveDrop
                         onPicked: (choice) => AppSettings.crossDriveDrop = choice
@@ -496,7 +517,7 @@ Popup {
                 wrapMode: Text.Wrap
                 color: Theme.textDim
                 font.family: Theme.family
-                font.pointSize: Theme.small
+                font.pointSize: Theme.small * Theme.settingsScale
             }
             SettingsGroup {
                 title: qsTr("Your actions")
@@ -506,7 +527,7 @@ Popup {
                     text: qsTr("No actions yet.")
                     color: Theme.textMute
                     font.family: Theme.family
-                    font.pointSize: Theme.body
+                    font.pointSize: Theme.body * Theme.settingsScale
                 }
                 Repeater {
                     model: dialog.actions.actions
@@ -588,6 +609,7 @@ Popup {
                     title: qsTr("Preview style")
                     description: qsTr("Open previews in a popup over the window or a panel beside the list.")
                     Segmented {
+                        textScale: Theme.settingsScale
                         options: [{ label: qsTr("Popup"), value: "popup" }, { label: qsTr("Panel"), value: "panel" }]
                         value: AppSettings.previewStyle
                         onPicked: (style) => AppSettings.previewStyle = style
@@ -697,6 +719,7 @@ Popup {
                     title: qsTr("Release channel")
                     description: qsTr("Beta includes pre-releases.")
                     Segmented {
+                        textScale: Theme.settingsScale
                         options: [{ label: qsTr("Stable"), value: "stable" }, { label: qsTr("Beta"), value: "beta" }]
                         value: AppSettings.updateChannel
                         onPicked: (channel) => AppSettings.updateChannel = channel

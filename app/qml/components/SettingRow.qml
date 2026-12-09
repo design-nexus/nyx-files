@@ -55,7 +55,7 @@ Item {
                 wrapMode: Text.Wrap
                 color: Theme.text
                 font.family: Theme.family
-                font.pointSize: Theme.body
+                font.pointSize: Theme.body * Theme.settingsScale
             }
             Text {
                 Layout.fillWidth: true
@@ -64,7 +64,7 @@ Item {
                 wrapMode: Text.Wrap
                 color: Theme.textMute
                 font.family: Theme.family
-                font.pointSize: Theme.small
+                font.pointSize: Theme.small * Theme.settingsScale
             }
         }
         Row {

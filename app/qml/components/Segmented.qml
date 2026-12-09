@@ -10,6 +10,8 @@ Rectangle {
 
     property var options: []
     property var value
+    /// Its text's size against the window's (Settings' is larger).
+    property real textScale: 1
     signal picked(var value)
 
     implicitWidth: row.implicitWidth + 4
@@ -47,7 +49,7 @@ Rectangle {
                     text: option.modelData.label
                     color: option.chosen ? Theme.text : Theme.textDim
                     font.family: Theme.family
-                    font.pointSize: Theme.small
+                    font.pointSize: Theme.small * segmented.textScale
                     font.weight: option.chosen ? Font.DemiBold : Font.Normal
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter

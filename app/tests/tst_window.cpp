@@ -388,20 +388,82 @@ private slots:
                     firstRow(child);
                 }
             };
-            firstRow(list);
-            QVERIFY(row);
+            // Rows are made as the list draws: looked for until one is.
+            QTRY_VERIFY((row = nullptr, firstRow(list), row != nullptr));
             const QPoint onRow = row->mapToScene(QPointF(row->width() / 3, row->height() / 2)).toPoint();
             QTest::mouseClick(window, Qt::RightButton, {}, onRow);
-            QTRY_VERIFY(itemMenu->property("visible").toBool());
+            // Opened, not still sliding into place: a click lands where its rows are.
+            QTRY_VERIFY(itemMenu->property("opened").toBool());
             QVERIFY(!spaceMenu->property("visible").toBool());
-            QMetaObject::invokeMethod(itemMenu, "close");
+            // A click on one of its rows does what it says (the menu sits over the list).
+            QQuickItem *favorite = nullptr;
+            const std::function<void(QQuickItem *)> findRow = [&](QQuickItem *parent) {
+                for (QQuickItem *child : parent->childItems()) {
+                    if (!favorite && child->isVisible() && child->property("text").toString() == QStringLiteral("Add to Favorites")) {
+                        favorite = child;
+                    }
+                    findRow(child);
+                }
+            };
+            QTRY_VERIFY((findRow(window->contentItem()), favorite));
+            const QPoint onFavorite = favorite->mapToScene(QPointF(favorite->width() / 2, favorite->height() / 2)).toPoint();
+            QTest::mouseClick(window, Qt::LeftButton, {}, onFavorite);
+            QTRY_VERIFY(favorites.contains(dir.filePath(QStringLiteral("a.md"))));
             QTRY_VERIFY(!itemMenu->property("visible").toBool());
+            favorites.remove(dir.filePath(QStringLiteral("a.md")));
             const QPoint below = list->mapToScene(QPointF(list->width() / 2, list->height() - 20)).toPoint();
             QTest::mouseClick(window, Qt::RightButton, {}, below);
             QTRY_VERIFY(spaceMenu->property("visible").toBool());
             QVERIFY(!itemMenu->property("visible").toBool());
             QMetaObject::invokeMethod(spaceMenu, "close");
             QTRY_VERIFY(!spaceMenu->property("visible").toBool());
+        }
+
+        // A right click on the headings opens the columns popover, which switches a column and
+        // stays open, as legacy's.
+        {
+            auto *columns = window->findChild<QObject *>(QStringLiteral("columnsPopup"));
+            auto *spaceMenu = window->findChild<QObject *>(QStringLiteral("spaceMenu"));
+            QVERIFY(columns && spaceMenu);
+            QQuickItem *kindHeading = nullptr;
+            const std::function<void(QQuickItem *)> look = [&](QQuickItem *parent) {
+                for (QQuickItem *child : parent->childItems()) {
+                    if (!kindHeading && child->objectName() == QStringLiteral("heading:type") && child->isVisible()) {
+                        kindHeading = child;
+                    }
+                    look(child);
+                }
+            };
+            look(window->contentItem());
+            QVERIFY(kindHeading);
+            QTest::mouseClick(window, Qt::RightButton, {}, kindHeading->mapToScene(QPointF(kindHeading->width() / 2, kindHeading->height() / 2)).toPoint());
+            QTRY_VERIFY(columns->property("opened").toBool());
+            QQuickItem *modeRow = nullptr;
+            const std::function<void(QQuickItem *)> findRow = [&](QQuickItem *parent) {
+                for (QQuickItem *child : parent->childItems()) {
+                    if (!modeRow && child->isVisible() && child->objectName() == QStringLiteral("column:mode")) {
+                        modeRow = child;
+                    }
+                    findRow(child);
+                }
+            };
+            QTRY_VERIFY((findRow(window->contentItem()), modeRow));
+            QVERIFY(!spaceMenu->property("visible").toBool());
+            // Its rows switch the column (a click's own delivery is checked on the desktop).
+            const auto modeShown = [] {
+                for (const QVariant &column : AppSettings::shared().listColumns()) {
+                    if (column.toMap().value("key").toString() == QStringLiteral("mode")) {
+                        return column.toMap().value("shown").toBool();
+                    }
+                }
+                return true;
+            };
+            QMetaObject::invokeMethod(modeRow, "triggered");
+            QTRY_VERIFY(!modeShown());
+            QTRY_VERIFY(columns->property("visible").toBool());
+            QMetaObject::invokeMethod(columns, "close");
+            AppSettings::shared().resetListColumns();
+            QVERIFY(modeShown());
         }
 
         // Tiled narrow, the panel and its list stay inside the window.

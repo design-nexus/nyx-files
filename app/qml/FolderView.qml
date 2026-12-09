@@ -48,6 +48,8 @@ FocusScope {
     signal dropped(int result, string target)
     /// A right click on an item in a column other than the current folder's.
     signal pathMenuRequested(string path, bool isFolder)
+    /// A right click on List's headings: the columns shown, at `x`, `y` in the window.
+    signal columnsRequested(real x, real y)
     /// Icons view's selection bar asked for `what` (copy, move, compress, trash) on the selection.
     signal selectionAction(string what)
 
@@ -288,10 +290,13 @@ FocusScope {
         }
     }
 
-    // A right click on empty space.
+    // A right click on empty space (the headings' own right click opens the columns instead).
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: view.requestContext(-1)
+        onTapped: (point) => {
+            const onHeader = listHeader.visible && listHeader.contains(listHeader.mapFromItem(view, point.position))
+            if (!onHeader) view.requestContext(-1)
+        }
     }
 
     // A drop anywhere else goes into the folder shown.
@@ -394,6 +399,7 @@ FocusScope {
         // The headings, as GTK's column view: a click sorts (again turns it around), a divider at
         // each column's edge sizes it (a double click puts it back), a drag past a few pixels moves it.
         RowLayout {
+            id: listHeader
             Layout.preferredHeight: 32
             Layout.leftMargin: 16
             // Narrow, it gives way (Name first) rather than widen the view.
@@ -591,10 +597,13 @@ FocusScope {
     }
     ContextMenu {
         id: sortMenu
-        Repeater {
+        // A Menu lays out the rows an Instantiator puts in (not a Repeater's).
+        Instantiator {
             model: [{ key: "name", label: qsTr("Name") }, { key: "size", label: qsTr("Size") },
                     { key: "type", label: qsTr("Kind") }, { key: "modified", label: qsTr("Modified") }]
-            MenuRow {
+            onObjectAdded: (index, item) => sortMenu.insertItem(index, item)
+            onObjectRemoved: (index, item) => sortMenu.removeItem(item)
+            delegate: MenuRow {
                 required property var modelData
                 text: modelData.label
                 checkable: true
@@ -765,7 +774,10 @@ FocusScope {
                 if (heading.movable && pressedButtons & Qt.LeftButton && Math.abs(by) > 24) dragging = true
             }
             onReleased: (mouse) => {
-                if (mouse.button === Qt.RightButton) columnsMenu.popup()
+                if (mouse.button === Qt.RightButton) {
+                    const at = mapToItem(null, mouse.x, mouse.y)
+                    view.columnsRequested(at.x, at.y)
+                }
                 else if (dragging) heading.moved(by)
                 else if (heading.sortKey.length > 0) view.browser.sortBy(heading.sortKey)
                 dragging = false
@@ -806,10 +818,6 @@ FocusScope {
             onTranslationChanged: if (active) divider.sized(divider.from + translation.x)
         }
         TapHandler { onDoubleTapped: divider.reset() }
-    }
-    ContextMenu {
-        id: columnsMenu
-        MenuRow { text: qsTr("Reset Columns"); iconName: "view-refresh-symbolic"; onTriggered: AppSettings.resetListColumns() }
     }
 
     // Compact List: small icons and names in columns that fill top to bottom, scrolled sideways.

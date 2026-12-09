@@ -20,7 +20,7 @@ ColumnLayout {
         text: group.title
         color: Theme.textMute
         font.family: Theme.family
-        font.pointSize: Theme.tiny
+        font.pointSize: Theme.tiny * Theme.settingsScale
         font.weight: Font.DemiBold
         font.capitalization: Font.AllUppercase
         font.letterSpacing: 0.6

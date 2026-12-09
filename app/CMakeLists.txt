@@ -101,6 +101,7 @@ qt_add_qml_module(nyx_files_qml
         qml/components/ConfirmDialog.qml
         qml/components/ConflictDialog.qml
         qml/components/ContextMenu.qml
+        qml/components/ColumnsPopup.qml
         qml/components/MenuRow.qml
         qml/components/MenuRule.qml
         qml/components/MenuIconStrip.qml
