@@ -144,6 +144,17 @@ FocusScope {
     // List view's columns after Name: Settings' order and widths, a copy while one is dragged.
     property var columns: AppSettings.listColumns
     property int nameWidth: AppSettings.listNameWidth
+    // Name as shown: its chosen width, less what a narrow view lacks for the columns after it.
+    // The headings and the rows both take this, so they line up at any width.
+    readonly property int columnsWidth: {
+        let sum = 0
+        for (const column of columns) {
+            if ((column.key === "mode" && !showMode) || (column.key === "kind" && !showKind)) continue
+            sum += column.width + (column.key === "size" ? (showGap ? 40 : 16) : 0)
+        }
+        return sum
+    }
+    readonly property int nameShown: Math.max(120, Math.min(nameWidth, list.width - 8 - columnsWidth))
     Connections {
         target: AppSettings
         function onChanged() {
@@ -391,14 +402,14 @@ FocusScope {
             Heading {
                 title: qsTr("Name")
                 sortKey: "name"
-                Layout.preferredWidth: view.nameWidth
-                Layout.maximumWidth: view.nameWidth
-                Layout.minimumWidth: 120
+                Layout.preferredWidth: view.nameShown
+                Layout.maximumWidth: view.nameShown
+                Layout.minimumWidth: view.nameShown
                 Divider {
                     onSized: (width) => view.nameWidth = Math.max(120, Math.min(1200, width))
                     onDone: AppSettings.listNameWidth = view.nameWidth
                     onReset: AppSettings.listNameWidth = 520
-                    startWidth: view.nameWidth
+                    startWidth: view.nameShown
                 }
             }
             Repeater {
@@ -453,7 +464,7 @@ FocusScope {
                 showMode: view.showMode
                 showKind: view.showKind
                 columns: view.columns
-                nameWidth: view.nameWidth
+                nameWidth: view.nameShown
                 id: rowItem
                 editing: index >= 0 && index === view.renamingRow
                 Drag.dragType: Drag.Automatic

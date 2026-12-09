@@ -907,8 +907,8 @@ ApplicationWindow {
         property string target
         property bool answered
         onAboutToShow: answered = false
-        MenuRow { text: qsTr("Copy Here"); onTriggered: { dropMenu.answered = true; window.transfers.answer(true, false); window.afterDrop(dropMenu.target) } }
-        MenuRow { text: qsTr("Move Here"); onTriggered: { dropMenu.answered = true; window.transfers.answer(false, true); window.afterDrop(dropMenu.target) } }
+        MenuRow { text: qsTr("Copy Here"); iconName: "edit-copy-symbolic"; onTriggered: { dropMenu.answered = true; window.transfers.answer(true, false); window.afterDrop(dropMenu.target) } }
+        MenuRow { text: qsTr("Move Here"); iconName: "go-jump-symbolic"; onTriggered: { dropMenu.answered = true; window.transfers.answer(false, true); window.afterDrop(dropMenu.target) } }
         MenuRule {}
         MenuRow { text: qsTr("Cancel") }
         onClosed: if (!answered) window.transfers.answer(false, false)
@@ -930,17 +930,17 @@ ApplicationWindow {
             popup()
         }
         MenuRow {
-            text: qsTr("Open")
+            text: qsTr("Open"); iconName: "document-open-symbolic"
             onTriggered: pathMenu.isFolder ? window.browser.goPath(pathMenu.path) : window.ops.open(pathMenu.path)
         }
         MenuRow {
-            text: qsTr("Open in New Tab")
+            text: qsTr("Open in New Tab"); iconName: "tab-new-symbolic"
             visible: pathMenu.isFolder
             height: visible ? implicitHeight : 0
             onTriggered: window.tabs.openTab(pathMenu.path)
         }
         MenuRow {
-            text: qsTr("Open in New Window")
+            text: qsTr("Open in New Window"); iconName: "window-new-symbolic"
             visible: pathMenu.isFolder && window.windows !== null
             height: visible ? implicitHeight : 0
             onTriggered: window.windows.open([pathMenu.path])
@@ -952,35 +952,37 @@ ApplicationWindow {
             onFailed: (message) => notice.show(message)
         }
         MenuRow {
-            text: qsTr("Show in Folder")
+            text: qsTr("Show in Folder"); iconName: "folder-open-symbolic"
             visible: !pathMenu.crumb && pathMenu.path !== "/"
             height: visible ? implicitHeight : 0
             onTriggered: window.browser.goPath(pathMenu.parentFolder)
         }
         MenuRule {}
-        MenuRow { text: qsTr("Cut"); visible: !pathMenu.crumb; height: visible ? implicitHeight : 0; onTriggered: window.ops.copyPaths([pathMenu.path], true) }
-        MenuRow { text: qsTr("Copy"); onTriggered: window.ops.copyPaths([pathMenu.path], false) }
-        MenuRow { text: qsTr("Copy Location"); onTriggered: window.ops.copyPathText([pathMenu.path]) }
+        MenuRow { text: qsTr("Cut"); iconName: "edit-cut-symbolic"; visible: !pathMenu.crumb; height: visible ? implicitHeight : 0; onTriggered: window.ops.copyPaths([pathMenu.path], true) }
+        MenuRow { text: qsTr("Copy"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyPaths([pathMenu.path], false) }
+        MenuRow { text: qsTr("Copy Location"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyPathText([pathMenu.path]) }
         MenuRule {}
         MenuRow {
             text: window.favorites.contains(pathMenu.path) ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
+            iconName: window.favorites.contains(pathMenu.path) ? "non-starred-symbolic" : "starred-symbolic"
             onTriggered: window.favorites.contains(pathMenu.path) ? window.favorites.remove(pathMenu.path) : window.favorites.add(pathMenu.path)
         }
         MenuRow {
             text: window.places.isPinned(pathMenu.path) ? qsTr("Unpin from Sidebar") : qsTr("Pin to Sidebar")
+            iconName: "view-pin-symbolic"
             visible: pathMenu.isFolder
             height: visible ? implicitHeight : 0
             onTriggered: window.places.isPinned(pathMenu.path) ? window.places.unpin(pathMenu.path) : window.places.pin(pathMenu.path)
         }
         MenuRule { visible: !pathMenu.crumb; height: visible ? implicitHeight : 0 }
         MenuRow {
-            text: qsTr("Move to Trash")
+            text: qsTr("Move to Trash"); iconName: "user-trash-symbolic"
             visible: !pathMenu.crumb
             height: visible ? implicitHeight : 0
             onTriggered: window.ops.trashPaths([pathMenu.path])
         }
         MenuRule {}
-        MenuRow { text: qsTr("Properties"); onTriggered: propertiesDialog.show(pathMenu.path) }
+        MenuRow { text: qsTr("Properties"); iconName: "document-properties-symbolic"; onTriggered: propertiesDialog.show(pathMenu.path) }
     }
 
     // A right click on an item in the Trash.
@@ -989,10 +991,10 @@ ApplicationWindow {
         objectName: "trashMenu"
         property int row: -1
         function show(at) { row = at; popup() }
-        MenuRow { text: qsTr("Restore"); onTriggered: window.ops.restore(window.trash.pathAt(trashMenu.row)) }
+        MenuRow { text: qsTr("Restore"); iconName: "edit-undo-symbolic"; onTriggered: window.ops.restore(window.trash.pathAt(trashMenu.row)) }
         MenuRule {}
         MenuRow {
-            text: qsTr("Delete for Good…")
+            text: qsTr("Delete for Good…"); iconName: "edit-delete-symbolic"; danger: true
             onTriggered: {
                 const row = trashMenu.row
                 confirm.ask(qsTr("Delete “%1” for good?").arg(window.trash.nameAt(row)), qsTr("This cannot be undone."),
@@ -1006,19 +1008,19 @@ ApplicationWindow {
         id: tabMenu
         property int index: -1
         function show(at) { index = at; popup() }
-        MenuRow { text: qsTr("New Tab"); onTriggered: window.tabs.openTab() }
-        MenuRow { text: qsTr("Duplicate Tab"); onTriggered: window.tabs.duplicateTab(tabMenu.index) }
+        MenuRow { text: qsTr("New Tab"); iconName: "tab-new-symbolic"; onTriggered: window.tabs.openTab() }
+        MenuRow { text: qsTr("Duplicate Tab"); iconName: "edit-copy-symbolic"; onTriggered: window.tabs.duplicateTab(tabMenu.index) }
         MenuRow {
-            text: qsTr("Open in New Window")
+            text: qsTr("Open in New Window"); iconName: "window-new-symbolic"
             visible: window.windows !== null && window.tabs.folderAt(tabMenu.index).length > 0
             height: visible ? implicitHeight : 0
             onTriggered: window.windows.open([window.tabs.folderAt(tabMenu.index)])
         }
         MenuRule {}
-        MenuRow { text: qsTr("Close Tab"); enabled: window.tabs.count > 1; onTriggered: window.tabs.closeTab(tabMenu.index) }
-        MenuRow { text: qsTr("Close Other Tabs"); enabled: window.tabs.count > 1; onTriggered: window.tabs.closeOtherTabs(tabMenu.index) }
+        MenuRow { text: qsTr("Close Tab"); iconName: "window-close-symbolic"; enabled: window.tabs.count > 1; onTriggered: window.tabs.closeTab(tabMenu.index) }
+        MenuRow { text: qsTr("Close Other Tabs"); iconName: "window-close-symbolic"; enabled: window.tabs.count > 1; onTriggered: window.tabs.closeOtherTabs(tabMenu.index) }
         MenuRow {
-            text: qsTr("Close Tabs to the Right")
+            text: qsTr("Close Tabs to the Right"); iconName: "window-close-symbolic"
             enabled: tabMenu.index < window.tabs.count - 1
             onTriggered: window.tabs.closeTabsAfter(tabMenu.index)
         }
@@ -1306,17 +1308,17 @@ ApplicationWindow {
     // The views beyond the three in the header.
     ContextMenu {
         id: viewsMenu
-        MenuRow { text: qsTr("Compact List (Ctrl+4)"); checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 3; onTriggered: window.tabBrowser.view = 3 }
-        MenuRow { text: qsTr("Gallery (Ctrl+5)"); checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 4; onTriggered: window.tabBrowser.view = 4 }
-        MenuRow { text: qsTr("Dual Pane (Ctrl+6)"); checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 5; onTriggered: window.tabBrowser.view = 5 }
+        MenuRow { text: qsTr("Compact List"); shortcut: "Ctrl+4"; checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 3; onTriggered: window.tabBrowser.view = 3 }
+        MenuRow { text: qsTr("Gallery"); shortcut: "Ctrl+5"; checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 4; onTriggered: window.tabBrowser.view = 4 }
+        MenuRow { text: qsTr("Dual Pane"); shortcut: "Ctrl+6"; checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 5; onTriggered: window.tabBrowser.view = 5 }
     }
     ContextMenu {
         id: newMenu
-        MenuRow { text: qsTr("New Folder"); enabled: window.inFolder; onTriggered: window.ops.create(window.folderModel, true) }
-        MenuRow { text: qsTr("New File"); enabled: window.inFolder; onTriggered: window.ops.create(window.folderModel, false) }
+        MenuRow { text: qsTr("New Folder"); iconName: "folder-new-symbolic"; shortcut: "Ctrl+Shift+N"; enabled: window.inFolder; onTriggered: window.ops.create(window.folderModel, true) }
+        MenuRow { text: qsTr("New File"); iconName: "document-new-symbolic"; enabled: window.inFolder; onTriggered: window.ops.create(window.folderModel, false) }
         MenuRule {}
-        MenuRow { text: qsTr("New Tab"); onTriggered: window.tabs.openTab() }
-        MenuRow { text: qsTr("New Window"); enabled: window.windows !== null; onTriggered: window.windows.open([window.browser.location]) }
+        MenuRow { text: qsTr("New Tab"); iconName: "tab-new-symbolic"; shortcut: "Ctrl+T"; onTriggered: window.tabs.openTab() }
+        MenuRow { text: qsTr("New Window"); iconName: "window-new-symbolic"; shortcut: "Ctrl+N"; enabled: window.windows !== null; onTriggered: window.windows.open([window.browser.location]) }
     }
 
     Popup {
@@ -1353,10 +1355,34 @@ ApplicationWindow {
         MenuRow { text: qsTr("Preview as Popup"); checkable: true; checked: !window.previewAsPanel; onTriggered: AppSettings.previewStyle = "popup" }
         MenuRow { text: qsTr("Preview as Panel"); checkable: true; checked: window.previewAsPanel; onTriggered: AppSettings.previewStyle = "panel" }
         MenuRule {}
-        MenuRow { text: qsTr("Show Hidden Files"); checkable: true; enabled: window.inFolder; checked: window.folderModel !== null && window.folderModel.showHidden; onTriggered: window.folderModel.showHidden = !window.folderModel.showHidden }
+        ContextMenu {
+            title: qsTr("Sort")
+            iconName: "view-sort-ascending-symbolic"
+            enabled: window.inFolder
+            Repeater {
+                model: [{ key: "name", label: qsTr("By Name") }, { key: "size", label: qsTr("By Size") },
+                        { key: "type", label: qsTr("By Kind") }, { key: "modified", label: qsTr("By Modified") }]
+                MenuRow {
+                    required property var modelData
+                    text: modelData.label
+                    checkable: true
+                    checked: window.folderModel !== null && window.folderModel.sortKey === modelData.key
+                    onTriggered: window.browser.sortExactly(modelData.key, window.folderModel.sortDescending)
+                }
+            }
+            MenuRule {}
+            MenuRow {
+                text: qsTr("Descending")
+                checkable: true
+                checked: window.folderModel !== null && window.folderModel.sortDescending
+                onTriggered: window.browser.sortExactly(window.folderModel.sortKey, !window.folderModel.sortDescending)
+            }
+        }
         MenuRule {}
-        MenuRow { text: qsTr("Larger Icons (Ctrl+=)"); enabled: window.iconsShown && window.tabBrowser.iconSize < 160; onTriggered: window.tabBrowser.zoom(1) }
-        MenuRow { text: qsTr("Smaller Icons (Ctrl+-)"); enabled: window.iconsShown && window.tabBrowser.iconSize > 32; onTriggered: window.tabBrowser.zoom(-1) }
+        MenuRow { text: qsTr("Show Hidden Files"); shortcut: "Ctrl+H"; checkable: true; enabled: window.inFolder; checked: window.folderModel !== null && window.folderModel.showHidden; onTriggered: window.folderModel.showHidden = !window.folderModel.showHidden }
+        MenuRule {}
+        MenuRow { text: qsTr("Larger Icons"); iconName: "zoom-in-symbolic"; shortcut: "Ctrl+="; enabled: window.iconsShown && window.tabBrowser.iconSize < 160; onTriggered: window.tabBrowser.zoom(1) }
+        MenuRow { text: qsTr("Smaller Icons"); iconName: "zoom-out-symbolic"; shortcut: "Ctrl+-"; enabled: window.iconsShown && window.tabBrowser.iconSize > 32; onTriggered: window.tabBrowser.zoom(-1) }
     }
 
     Notice {
@@ -1407,7 +1433,7 @@ ApplicationWindow {
             popup()
         }
         MenuRow {
-            text: qsTr("Open in New Tab")
+            text: qsTr("Open in New Tab"); iconName: "tab-new-symbolic"
             onTriggered: {
                 window.tabs.openTab()
                 const browser = window.tabs.current
@@ -1418,72 +1444,98 @@ ApplicationWindow {
         }
         MenuRow {
             text: placeMenu.place.locked ? qsTr("Unlock…") : qsTr("Mount")
+            iconName: placeMenu.place.locked ? "changes-allow-symbolic" : "drive-harddisk-symbolic"
             visible: !!placeMenu.place.volume && placeMenu.place.path.length === 0
             height: visible ? implicitHeight : 0
             onTriggered: window.openVolume(placeMenu.place.volume, placeMenu.place.locked, placeMenu.place.name)
         }
         MenuRow {
-            text: qsTr("Unmount")
+            text: qsTr("Unmount"); iconName: "media-eject-symbolic"
             visible: !!placeMenu.place.volume && placeMenu.place.path.length > 0
             height: visible ? implicitHeight : 0
             onTriggered: window.disks.unmount(placeMenu.place.volume)
         }
         MenuRow {
-            text: qsTr("Eject")
+            text: qsTr("Eject"); iconName: "media-eject-symbolic"
             visible: !!placeMenu.place.volume && placeMenu.place.ejectable === true
             height: visible ? implicitHeight : 0
             onTriggered: window.disks.eject(placeMenu.place.volume)
         }
         MenuRow {
-            text: qsTr("Connect")
+            text: qsTr("Connect"); iconName: "network-transmit-receive-symbolic"
             visible: !!placeMenu.place.cloud && !placeMenu.place.connected
             height: visible ? implicitHeight : 0
             onTriggered: window.cloud.connectAccount(placeMenu.place.cloud)
         }
         MenuRow {
-            text: qsTr("Disconnect")
+            text: qsTr("Disconnect"); iconName: "network-offline-symbolic"
             visible: !!placeMenu.place.cloud && placeMenu.place.connected === true
             height: visible ? implicitHeight : 0
             onTriggered: window.cloud.disconnectAccount(placeMenu.place.cloud)
         }
         MenuRow {
-            text: qsTr("Disconnect")
+            text: qsTr("Disconnect"); iconName: "network-offline-symbolic"
             visible: !!placeMenu.place.uri
             height: visible ? implicitHeight : 0
             onTriggered: window.network.disconnectFrom(placeMenu.place.uri)
         }
         MenuRow {
-            text: qsTr("Connect to Server…")
+            text: qsTr("Connect to Server…"); iconName: "network-server-symbolic"
             visible: placeMenu.place.section === 3 && window.network !== null
             height: visible ? implicitHeight : 0
             onTriggered: connectServer.ask("", "sftp://")
         }
         MenuRow {
-            text: qsTr("Format…")
+            text: qsTr("Format…"); iconName: "drive-harddisk-symbolic"
             visible: !!placeMenu.place.volume && placeMenu.place.removable === true && window.disks !== null && window.disks.formattable().length > 0
             height: visible ? implicitHeight : 0
             onTriggered: formatDialog.ask(placeMenu.place.volume, placeMenu.place.name)
         }
         MenuRow {
-            text: qsTr("Rename…")
+            text: qsTr("Rename…"); iconName: "document-edit-symbolic"
             visible: !!placeMenu.place.volume && !placeMenu.place.locked
             height: visible ? implicitHeight : 0
             onTriggered: renameVolume.ask(placeMenu.place.volume, placeMenu.place.name)
         }
         MenuRow {
-            text: qsTr("Hide from Sidebar")
+            text: qsTr("Hide from Sidebar"); iconName: "view-conceal-symbolic"
             visible: placeMenu.place.hideable === true
             height: visible ? implicitHeight : 0
             onTriggered: window.places.setHidden(placeMenu.place.key, true)
         }
         MenuRow {
-            text: qsTr("Unpin")
+            text: qsTr("Unpin"); iconName: "view-pin-symbolic"
             visible: placeMenu.place.section === 2
             height: visible ? implicitHeight : 0
             onTriggered: window.places.unpin(placeMenu.place.path)
         }
+        MenuRow {
+            text: qsTr("Customize…")
+            iconName: "applications-graphics-symbolic"
+            visible: placeMenu.place.section === 2
+            onTriggered: customizeDialog.show([placeMenu.place.path], placeMenu.place.name, true)
+        }
+        MenuRow {
+            text: qsTr("Properties")
+            iconName: "document-properties-symbolic"
+            visible: !!placeMenu.place.path && placeMenu.place.path.length > 0
+            onTriggered: propertiesDialog.show(placeMenu.place.path)
+        }
+        MenuRule { visible: placeMenu.place.key === "trash" }
+        MenuRow {
+            text: qsTr("Empty Trash…")
+            iconName: "user-trash-full-symbolic"
+            danger: true
+            visible: placeMenu.place.key === "trash"
+            enabled: window.trash.count > 0
+            onTriggered: confirm.ask(qsTr("Empty the Trash?"),
+                                     qsTr("Everything in the Trash, on every drive, is deleted for good. This cannot be undone."),
+                                     qsTr("Empty Trash"), () => window.ops.emptyTrash())
+        }
+        MenuRule {}
         ContextMenu {
             title: qsTr("Show Hidden Places")
+            iconName: "view-reveal-symbolic"
             enabled: window.places.hiddenPlaces.length > 0
             Repeater {
                 model: window.places.hiddenPlaces
@@ -1496,6 +1548,7 @@ ApplicationWindow {
         }
         ContextMenu {
             title: qsTr("Section Colour")
+            iconName: "applications-graphics-symbolic"
             enabled: placeMenu.place.section > 0
             MenuRow {
                 text: qsTr("Theme colour")
@@ -1519,7 +1572,7 @@ ApplicationWindow {
             onTriggered: window.places.coloredIcons = !window.places.coloredIcons
         }
         MenuRow {
-            text: qsTr("Reset Folder Order")
+            text: qsTr("Reset Folder Order"); iconName: "view-refresh-symbolic"
             onTriggered: window.places.resetFolderOrder()
         }
     }

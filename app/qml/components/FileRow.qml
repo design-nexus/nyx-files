@@ -70,7 +70,7 @@ Rectangle {
         RowLayout {
             Layout.preferredWidth: row.nameWidth - 16
             Layout.maximumWidth: row.nameWidth - 16
-            Layout.minimumWidth: 104
+            Layout.minimumWidth: row.nameWidth - 16
             Layout.leftMargin: 8
             Layout.rightMargin: 8
             spacing: 10
