@@ -98,10 +98,35 @@ ApplicationWindow {
     readonly property bool iconsShown: tabBrowser !== null && tabBrowser.page === 0 && tabBrowser.view === 1
     readonly property var folderModel: browser ? browser.folderModel : null
 
-    width: 1600
-    height: 968
+    // Fits the screen it opens on (legacy's default size where there's room).
+    width: Math.min(1600, Screen.desktopAvailableWidth > 0 ? Screen.desktopAvailableWidth - 48 : 1600)
+    height: Math.min(968, Screen.desktopAvailableHeight > 0 ? Screen.desktopAvailableHeight - 48 : 968)
     visible: true
     color: Theme.window
+    flags: Qt.Window | Qt.FramelessWindowHint
+    // Every control without a look of its own (tooltips, scroll bars, check boxes, pickers) takes
+    // the theme's colours and font, not Basic's light ones.
+    font.family: Theme.family
+    font.pointSize: Theme.body
+    palette.window: Theme.window
+    palette.windowText: Theme.text
+    palette.base: Theme.field
+    palette.alternateBase: Theme.raised
+    palette.text: Theme.text
+    palette.button: Theme.field
+    palette.buttonText: Theme.text
+    palette.brightText: Theme.text
+    palette.highlight: Theme.accent
+    palette.highlightedText: Theme.accentInk
+    palette.toolTipBase: Theme.raised
+    palette.toolTipText: Theme.text
+    palette.placeholderText: Theme.textMute
+    palette.light: Theme.hover
+    palette.midlight: Theme.hover
+    palette.mid: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.28)
+    palette.dark: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.45)
+    palette.shadow: Qt.rgba(0, 0, 0, 0.5)
+    palette.link: Theme.accentText
     title: chooser ? chooser.title : browser ? browser.title : ""
 
     // The view the current tab shows, by its page (Browser.Folder, Overview, Recent, Favorites,
@@ -136,6 +161,17 @@ ApplicationWindow {
             Layout.leftMargin: 16
             Layout.rightMargin: 10
             spacing: 4
+            // The header is the window's title bar, as legacy's was: dragged it moves the window,
+            // a double click maximizes (the window draws its own frame, so the compositor adds none).
+            DragHandler {
+                target: null
+                grabPermissions: PointerHandler.TakeOverForbidden
+                onActiveChanged: if (active) window.startSystemMove()
+            }
+            TapHandler {
+                gesturePolicy: TapHandler.DragThreshold
+                onDoubleTapped: window.visibility === Window.Maximized ? window.showNormal() : window.showMaximized()
+            }
 
             RowLayout {
                 Layout.preferredWidth: Theme.sidebarWidth - 16
@@ -143,10 +179,10 @@ ApplicationWindow {
                 spacing: 4
                 Icon { path: "M2 4.2c0-.6.5-1.2 1.2-1.2h3.3l1.5 1.5h4.8c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2z"; color: Theme.accent; size: 20 }
                 Text { visible: window.width >= 1000; text: qsTr("Files"); color: Theme.accentText; font.family: Theme.family; font.pointSize: Theme.title; font.weight: Font.DemiBold; Layout.leftMargin: 6; Layout.rightMargin: 10 }
-                IconButton { id: sidebarToggle; label: qsTr("Sidebar (Ctrl+B)"); checked: window.places.mode !== 2; onClicked: window.places.stepMode(); iconPath: "M4 3h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 3zM6.5 3v10" }
-                IconButton { label: qsTr("Back (Alt+Left)"); enabled: window.browser && window.browser.canGoBack; iconPath: "M13 8H3M7 4 3 8l4 4"; onClicked: window.browser.back() }
-                IconButton { label: qsTr("Forward (Alt+Right)"); enabled: window.browser && window.browser.canGoForward; iconPath: "M3 8h10M9 4l4 4-4 4"; onClicked: window.browser.forward() }
-                IconButton { label: qsTr("Up (Alt+Up)"); enabled: window.browser && window.browser.canGoUp; iconPath: "M8 13V3M4 7l4-4 4 4"; onClicked: window.browser.up() }
+                IconButton { id: sidebarToggle; label: qsTr("Sidebar (Ctrl+B)"); iconName: "sidebar-show-symbolic"; checked: window.places.mode !== 2; onClicked: window.places.stepMode(); iconPath: "M4 3h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 3zM6.5 3v10" }
+                IconButton { label: qsTr("Back (Alt+Left)"); iconName: "go-previous-symbolic"; enabled: window.browser && window.browser.canGoBack; iconPath: "M13 8H3M7 4 3 8l4 4"; onClicked: window.browser.back() }
+                IconButton { label: qsTr("Forward (Alt+Right)"); iconName: "go-next-symbolic"; enabled: window.browser && window.browser.canGoForward; iconPath: "M3 8h10M9 4l4 4-4 4"; onClicked: window.browser.forward() }
+                IconButton { label: qsTr("Up (Alt+Up)"); iconName: "go-up-symbolic"; enabled: window.browser && window.browser.canGoUp; iconPath: "M8 13V3M4 7l4-4 4 4"; onClicked: window.browser.up() }
             }
             Breadcrumb {
                 id: breadcrumb
@@ -193,9 +229,9 @@ ApplicationWindow {
                     id: views
                     anchors.centerIn: parent
                     spacing: 2
-                    IconButton { width: 30; height: 30; label: qsTr("List (Ctrl+1)"); checked: window.browser !== null && window.page === 0 && window.tabBrowser.view === 0; onClicked: window.tabBrowser.view = 0; iconPath: "M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" }
-                    IconButton { width: 30; height: 30; label: qsTr("Icons (Ctrl+2)"); checked: window.browser !== null && window.page === 0 && window.tabBrowser.view === 1; onClicked: window.tabBrowser.view = 1; iconPath: "M3.5 2.5h2.5a1 1 0 0 1 1 1V6a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1zM10 2.5h2.5a1 1 0 0 1 1 1V6a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1zM3.5 9h2.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM10 9h2.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z" }
-                    IconButton { width: 30; height: 30; label: qsTr("Columns (Ctrl+3)"); checked: window.browser !== null && window.page === 0 && window.tabBrowser.view === 2; onClicked: window.tabBrowser.view = 2; iconPath: "M3.5 3h9A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3zM8 3v10" }
+                    IconButton { width: 30; height: 30; label: qsTr("List (Ctrl+1)"); iconName: "view-list-symbolic"; checked: window.browser !== null && window.page === 0 && window.tabBrowser.view === 0; onClicked: window.tabBrowser.view = 0; iconPath: "M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" }
+                    IconButton { width: 30; height: 30; label: qsTr("Icons (Ctrl+2)"); iconName: "view-grid-symbolic"; checked: window.browser !== null && window.page === 0 && window.tabBrowser.view === 1; onClicked: window.tabBrowser.view = 1; iconPath: "M3.5 2.5h2.5a1 1 0 0 1 1 1V6a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1zM10 2.5h2.5a1 1 0 0 1 1 1V6a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1zM3.5 9h2.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM10 9h2.5a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z" }
+                    IconButton { width: 30; height: 30; label: qsTr("Columns (Ctrl+3)"); iconName: "view-dual-symbolic"; checked: window.browser !== null && window.page === 0 && window.tabBrowser.view === 2; onClicked: window.tabBrowser.view = 2; iconPath: "M3.5 3h9A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3zM8 3v10" }
                     IconButton {
                         id: moreViews
                         width: 30; height: 30
@@ -209,7 +245,7 @@ ApplicationWindow {
                     }
                 }
             }
-            Button { id: newButton; Layout.leftMargin: 12; text: qsTr("New"); menu: true; onClicked: newMenu.popup(newButton, 0, newButton.height + 4); iconPath: "M2 4.2c0-.6.5-1.2 1.2-1.2h3.3l1.5 1.5h4.8c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2zM8 7v4M6 9h4" }
+            Button { id: newButton; Layout.leftMargin: 12; text: qsTr("New"); menu: true; iconName: "folder-new-symbolic"; onClicked: newMenu.popup(newButton, 0, newButton.height + 4); iconPath: "M2 4.2c0-.6.5-1.2 1.2-1.2h3.3l1.5 1.5h4.8c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2zM8 7v4M6 9h4" }
             Rectangle {
                 Layout.leftMargin: 12
                 color: Theme.field; radius: Theme.radius
@@ -217,23 +253,25 @@ ApplicationWindow {
                 Row {
                     id: tools
                     IconButton { id: appearanceButton; label: qsTr("Appearance"); onClicked: appearanceMenu.popup(appearanceButton, 0, appearanceButton.height + 4); iconPath: "M8 2.5a5.5 5.5 0 0 0 0 11c.9 0 1.2-.6 1-1.3-.3-.9.2-1.7 1.2-1.7h1.3a2 2 0 0 0 2-2A5.8 5.8 0 0 0 8 2.5zM5.5 7h.01M8 5h.01" }
-                    IconButton { label: qsTr("Settings (Ctrl+,)"); onClicked: settingsDialog.open(); iconPath: "M2.5 5h7M12.5 5h1M2.5 11h1M6.5 11h7M11 3.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM5 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" }
+                    IconButton { label: qsTr("Settings (Ctrl+,)"); iconName: "emblem-system-symbolic"; onClicked: settingsDialog.open(); iconPath: "M2.5 5h7M12.5 5h1M2.5 11h1M6.5 11h7M11 3.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM5 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" }
                 }
             }
             IconButton {
                 Layout.leftMargin: 6
                 visible: AppSettings.windowButtons
                 label: qsTr("Minimize")
+                iconName: "window-minimize-symbolic"
                 iconPath: "M4 8h8"
                 onClicked: window.showMinimized()
             }
             IconButton {
                 visible: AppSettings.windowButtons
                 label: window.visibility === Window.Maximized ? qsTr("Restore") : qsTr("Maximize")
+                iconName: window.visibility === Window.Maximized ? "window-restore-symbolic" : "window-maximize-symbolic"
                 iconPath: window.visibility === Window.Maximized ? "M5.5 3.5h7v7M3.5 5.5h7v7h-7z" : "M3.5 3.5h9v9h-9z"
                 onClicked: window.visibility === Window.Maximized ? window.showNormal() : window.showMaximized()
             }
-            IconButton { Layout.leftMargin: AppSettings.windowButtons ? 0 : 6; label: qsTr("Close"); iconPath: "m4 4 8 8M12 4l-8 8"; onClicked: window.close() }
+            IconButton { Layout.leftMargin: AppSettings.windowButtons ? 0 : 6; label: qsTr("Close"); iconName: "window-close-symbolic"; iconPath: "m4 4 8 8M12 4l-8 8"; onClicked: window.close() }
         }
 
         RowLayout {
@@ -1539,5 +1577,32 @@ ApplicationWindow {
         enabled: window.dualPane && window.selectionCount > 0
         onActivated: window.ops.transferPaths(window.folderModel.selectedPaths(),
                                               (window.rightActive ? window.tabBrowser : window.tabBrowser.second).location, true)
+    }
+    // The frame's edges size the window where the compositor lets windows float.
+    Repeater {
+        model: window.visibility === Window.Windowed ? [
+            { edges: Qt.LeftEdge, x: 0, y: 6, w: 5, h: -12, cursor: Qt.SizeHorCursor },
+            { edges: Qt.RightEdge, x: -5, y: 6, w: 5, h: -12, cursor: Qt.SizeHorCursor },
+            { edges: Qt.TopEdge, x: 6, y: 0, w: -12, h: 5, cursor: Qt.SizeVerCursor },
+            { edges: Qt.BottomEdge, x: 6, y: -5, w: -12, h: 5, cursor: Qt.SizeVerCursor },
+            { edges: Qt.LeftEdge | Qt.TopEdge, x: 0, y: 0, w: 6, h: 6, cursor: Qt.SizeFDiagCursor },
+            { edges: Qt.RightEdge | Qt.BottomEdge, x: -6, y: -6, w: 6, h: 6, cursor: Qt.SizeFDiagCursor },
+            { edges: Qt.RightEdge | Qt.TopEdge, x: -6, y: 0, w: 6, h: 6, cursor: Qt.SizeBDiagCursor },
+            { edges: Qt.LeftEdge | Qt.BottomEdge, x: 0, y: -6, w: 6, h: 6, cursor: Qt.SizeBDiagCursor }
+        ] : []
+        Item {
+            required property var modelData
+            parent: window.contentItem
+            z: 1000
+            x: modelData.x < 0 ? parent.width + modelData.x : modelData.x
+            y: modelData.y < 0 ? parent.height + modelData.y : modelData.y
+            width: modelData.w <= 0 ? parent.width + modelData.w : modelData.w
+            height: modelData.h <= 0 ? parent.height + modelData.h : modelData.h
+            HoverHandler { cursorShape: modelData.cursor }
+            DragHandler {
+                target: null
+                onActiveChanged: if (active) window.startSystemResize(modelData.edges)
+            }
+        }
     }
 }
