@@ -419,6 +419,27 @@ void Operations::deleteForever(FolderModel *folder) {
     folder->clearSelection();
 }
 
+void Operations::deletePaths(const QStringList &paths) {
+    QJsonArray items;
+    for (const QString &path : paths) {
+        items.append(QJsonObject{{"source", Wire::encode(QFile::encodeName(path))}, {"action", "delete"}});
+    }
+    if (items.isEmpty()) {
+        return;
+    }
+    const QString label = tr("Delete %n items", "", int(items.size()));
+    m_jobs->start({{"into", Wire::encode(Wire::parent(QFile::encodeName(paths.first())))}, {"items", items}, {"label", label}}, label,
+                  [this, label](qint64, const BackendError &error) { emit notice(error.isNull() ? label : error.message); });
+}
+
+void Operations::pasteInto(const QString &path) {
+    bool cut = false;
+    const QList<QByteArray> sources = clipboardPaths(&cut);
+    if (!sources.isEmpty() && !path.isEmpty()) {
+        transfer(sources, QFile::encodeName(path), cut, true);
+    }
+}
+
 void Operations::create(FolderModel *folder, bool isFolder) {
     if (!folder || folder->rawFolder().isEmpty()) {
         return;
@@ -645,6 +666,20 @@ void Operations::open(const QString &path) {
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path))) {
         emit notice(tr("No program is set to open “%1”").arg(QFileInfo(path).fileName()));
     }
+}
+
+void Operations::renamePath(const QString &path, const QString &name) {
+    if (path.isEmpty() || name.isEmpty() || QFileInfo(path).fileName() == name) {
+        return;
+    }
+    m_backend->call(QStringLiteral("ops.rename"), {{"path", Wire::encode(QFile::encodeName(path))}, {"name", name}}, this,
+                    [this](const QJsonValue &, const BackendError &error) {
+                        if (!error.isNull()) {
+                            emit notice(error.message);
+                            return;
+                        }
+                        refreshHistory();
+                    });
 }
 
 void Operations::duplicate(FolderModel *folder) {

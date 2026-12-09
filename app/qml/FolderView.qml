@@ -151,7 +151,7 @@ FocusScope {
     readonly property int columnsWidth: {
         let sum = 0
         for (const column of columns) {
-            if ((column.key === "mode" && !showMode) || (column.key === "kind" && !showKind)) continue
+            if (column.shown === false || (column.key === "mode" && !showMode) || (column.key === "kind" && !showKind)) continue
             sum += column.width + (column.key === "size" ? (showGap ? 40 : 16) : 0)
         }
         return sum
@@ -427,7 +427,7 @@ FocusScope {
                     sortKey: key === "size" ? "size" : key === "kind" ? "type" : key === "modified" ? "modified" : ""
                     rightAligned: key === "size"
                     trailing: gap
-                    visible: (key !== "mode" || view.showMode) && (key !== "kind" || view.showKind)
+                    visible: modelData.shown !== false && (key !== "mode" || view.showMode) && (key !== "kind" || view.showKind)
                     Layout.preferredWidth: modelData.width + gap
                     Layout.maximumWidth: modelData.width + gap
                     // Moved: dropped where its middle is among the others.

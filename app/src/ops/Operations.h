@@ -61,6 +61,10 @@ public:
     Q_INVOKABLE void trash(FolderModel *folder);
     /// Deletes the selection of `folder` for good (the window asks first).
     Q_INVOKABLE void deleteForever(FolderModel *folder);
+    /// Deletes `paths` without the Trash (from a list that isn't their folder).
+    Q_INVOKABLE void deletePaths(const QStringList &paths);
+    /// Pastes what Files put on the clipboard into the folder at `path`.
+    Q_INVOKABLE void pasteInto(const QString &path);
     /// Makes a new folder (or file) in `folder`'s folder under the first free default name and
     /// starts renaming it.
     Q_INVOKABLE void create(FolderModel *folder, bool isFolder);
@@ -95,6 +99,8 @@ public:
     Q_INVOKABLE void compress(const QStringList &paths, const QString &name, const QString &format, const QString &password = QString());
     Q_INVOKABLE void redo();
     Q_INVOKABLE void refreshHistory();
+    /// Renames the item at `path` to `name` (from a list that isn't its folder: Recent, search).
+    Q_INVOKABLE void renamePath(const QString &path, const QString &name);
     /// Copies the selection beside itself, numbered ("name (2)").
     Q_INVOKABLE void duplicate(FolderModel *folder);
     /// Makes a new folder in `folder` and moves the selection into it; its name is then edited

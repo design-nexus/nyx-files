@@ -32,6 +32,8 @@ ColumnLayout {
     signal fileActivated(string path)
     /// A right click on `row`, selected first.
     signal contextRequested(int row)
+    /// A right click on empty space (the Trash offers Empty Trash there).
+    signal spaceMenuRequested()
 
     function focusList() { list.forceActiveFocus() }
     readonly property string currentPath: selectedRow >= 0 && items ? (items.count, items.pathAt(selectedRow)) : ""
@@ -167,6 +169,11 @@ ColumnLayout {
         model: view.items
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {}
+        // Below the rows: rows take their own right clicks first.
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            onTapped: (point) => { if (list.indexAt(point.position.x, point.position.y + list.contentY) < 0) view.spaceMenuRequested() }
+        }
         delegate: ItemRow {
             width: ListView.view.width
             selected: index === view.selectedRow

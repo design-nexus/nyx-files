@@ -58,6 +58,16 @@ private slots:
         QTRY_COMPARE(recent.data(recent.index(0), ItemListModel::SizeTextRole).toString().isEmpty(), false);
         QCOMPARE(recent.data(recent.index(0), ItemListModel::ExistsRole).toBool(), true);
 
+        // Remove from Recent takes an entry off the record, the others staying.
+        recent.remove({dir.filePath("old.txt")});
+        QCOMPARE(column(recent, ItemListModel::NameRole), QStringList{"new.txt"});
+        recent.remove({dir.filePath("new.txt")});
+        QCOMPARE(recent.rowCount(), 0);
+        QFile record(RecentModel::recordPath());
+        QVERIFY(record.open(QIODevice::ReadOnly));
+        QVERIFY(record.readAll().contains("https://example.com/x"));
+        record.close();
+
         // A program adding to the record is followed.
         QSignalSpy count(&recent, &ItemListModel::countChanged);
         write(RecentModel::recordPath(), "<?xml version=\"1.0\"?>\n<xbel version=\"1.0\">\n</xbel>\n");

@@ -122,6 +122,15 @@ private slots:
         QCOMPARE(keys(), (QStringList{"modified", "size", "mode", "kind"}));
         QCOMPARE(settings.listColumns().at(0).toMap().value("width").toInt(), 200);
         QCOMPARE(settings.listColumns().at(1).toMap().value("width").toInt(), 40);
+        // A column can be hidden (the Columns menu) and keeps its place and width.
+        QVariantList hidden = settings.listColumns();
+        QVariantMap first = hidden.at(0).toMap();
+        first.insert("shown", false);
+        hidden[0] = first;
+        settings.setListColumns(hidden);
+        QCOMPARE(settings.listColumns().at(0).toMap().value("shown").toBool(), false);
+        QCOMPARE(settings.listColumns().at(0).toMap().value("width").toInt(), 200);
+        QCOMPARE(settings.listColumns().at(1).toMap().value("shown").toBool(), true);
         settings.resetListColumns();
         QCOMPARE(keys(), (QStringList{"mode", "size", "kind", "modified"}));
         QCOMPARE(settings.defaultColumnWidth("size"), 91);

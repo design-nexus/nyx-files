@@ -15,6 +15,8 @@ public:
 
     explicit RecentModel(QObject *parent = nullptr);
     Q_INVOKABLE void reload();
+    /// Takes `paths` off the record (Remove from Recent), for every program that reads it.
+    Q_INVOKABLE void remove(const QStringList &paths);
 
     /// The record's path.
     static QString recordPath();

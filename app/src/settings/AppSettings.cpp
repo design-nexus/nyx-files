@@ -162,11 +162,12 @@ QVariantList AppSettings::normalizedColumns(const QVariantList &given) const {
         }
         seen.append(key);
         columns.append(QVariantMap{{QStringLiteral("key"), key},
-                                   {QStringLiteral("width"), qBound(40, column.value(QStringLiteral("width")).toInt(), 400)}});
+                                   {QStringLiteral("width"), qBound(40, column.value(QStringLiteral("width")).toInt(), 400)},
+                                   {QStringLiteral("shown"), column.value(QStringLiteral("shown"), true).toBool()}});
     }
     for (const auto &[key, width] : ListColumns) {
         if (!seen.contains(key)) {
-            columns.append(QVariantMap{{QStringLiteral("key"), key}, {QStringLiteral("width"), width}});
+            columns.append(QVariantMap{{QStringLiteral("key"), key}, {QStringLiteral("width"), width}, {QStringLiteral("shown"), true}});
         }
     }
     return columns;

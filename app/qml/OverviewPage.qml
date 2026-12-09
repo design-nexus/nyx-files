@@ -86,6 +86,8 @@ Flickable {
         property var grid: null
         property string path
         property bool isFolder: true
+        /// A right click shows its menu (a drive's card has none, as legacy's).
+        property bool hasMenu: true
         default property alias content: inside.data
         Layout.fillWidth: true
         Layout.preferredWidth: 1
@@ -95,7 +97,7 @@ Flickable {
         HoverHandler { cursorShape: Qt.PointingHandCursor }
         TapHandler {
             acceptedButtons: Qt.RightButton
-            onTapped: if (card.path.length > 0) page.menuRequested(card.path, card.isFolder)
+            onTapped: if (card.hasMenu && card.path.length > 0) page.menuRequested(card.path, card.isFolder)
         }
         background: Rectangle {
             radius: SystemTheme.radiusCard
@@ -300,6 +302,7 @@ Flickable {
                 delegate: Card {
                     id: storageCard
                     grid: storageGrid
+                    hasMenu: false
                     required property var model
                     visible: model.section === 3 && model.page === 0
                     path: model.path

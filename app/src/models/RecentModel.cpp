@@ -3,6 +3,8 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QXmlStreamReader>
@@ -17,6 +19,29 @@ RecentModel::RecentModel(QObject *parent) : ItemListModel(parent) {
 
 QString RecentModel::recordPath() {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/recently-used.xbel");
+}
+
+void RecentModel::remove(const QStringList &paths) {
+    QFile file(recordPath());
+    if (paths.isEmpty() || !file.open(QIODevice::ReadOnly)) {
+        return;
+    }
+    QString record = QString::fromUtf8(file.readAll());
+    file.close();
+    for (const QString &path : paths) {
+        const QString href = QString::fromUtf8(QUrl::fromLocalFile(path).toEncoded()).toHtmlEscaped();
+        // The bookmark and its line: closed in its own tag, or up to its end (they don't nest).
+        const QRegularExpression bookmark(QStringLiteral(R"re([ \t]*<bookmark href="%1"[^>]*?(/>|>.*?</bookmark>)\n?)re")
+                                              .arg(QRegularExpression::escape(href)),
+                                          QRegularExpression::DotMatchesEverythingOption);
+        record.remove(bookmark);
+    }
+    QSaveFile out(recordPath());
+    if (out.open(QIODevice::WriteOnly)) {
+        out.write(record.toUtf8());
+        out.commit();
+    }
+    reload();
 }
 
 void RecentModel::reload() {

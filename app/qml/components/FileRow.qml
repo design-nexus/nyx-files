@@ -128,7 +128,7 @@ Rectangle {
                 readonly property string key: modelData.key
                 // Size, right-aligned, keeps a gap after it wherever it is.
                 readonly property int gap: key === "size" ? (row.showGap ? 40 : 16) : 0
-                visible: (key !== "mode" || row.showMode) && (key !== "kind" || row.showKind)
+                visible: modelData.shown !== false && (key !== "mode" || row.showMode) && (key !== "kind" || row.showKind)
                 Layout.preferredWidth: modelData.width + gap
                 implicitHeight: label.implicitHeight
                 Text {
