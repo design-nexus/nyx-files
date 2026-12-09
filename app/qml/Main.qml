@@ -515,6 +515,9 @@ ApplicationWindow {
                             downloads: window.downloads
                             onFileActivated: (path) => window.openFile(path)
                             onMenuRequested: (path, isFolder) => pathMenu.show(path, isFolder)
+                            onEmptyTrashRequested: confirm.ask(qsTr("Empty the Trash?"),
+                                                               qsTr("Everything in the Trash, on every drive, is deleted for good. This cannot be undone."),
+                                                               qsTr("Empty Trash"), () => window.ops.emptyTrash())
                         }
                         ItemsView {
                             browser: window.browser

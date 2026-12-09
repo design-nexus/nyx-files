@@ -13,6 +13,8 @@ AbstractButton {
     property string iconPath
     property string iconName
     property bool menu: false
+    /// It destroys something: legacy's danger-text look.
+    property bool danger: false
 
     implicitHeight: Theme.controlSize
     implicitWidth: row.implicitWidth + 20
@@ -21,7 +23,8 @@ AbstractButton {
 
     background: Rectangle {
         radius: Theme.radius
-        color: button.down ? Theme.control : button.hovered ? Qt.lighter(Theme.field, 1.25) : Theme.field
+        color: button.danger ? Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, button.hovered ? 0.18 : 0.1)
+             : button.down ? Theme.control : button.hovered ? Theme.mix(Theme.field, Theme.text, 0.06) : Theme.field
         border.width: button.visualFocus ? 1 : 0
         border.color: Theme.selectionEdge
     }
@@ -33,7 +36,7 @@ AbstractButton {
             Icon { visible: button.iconPath.length > 0 || button.iconName.length > 0; path: button.iconPath; name: button.iconName; color: Theme.text; size: 15 }
             Text {
                 text: button.text
-                color: Theme.text
+                color: button.danger ? Theme.danger : Theme.text
                 font.family: Theme.family
                 font.pointSize: Theme.body
             }
