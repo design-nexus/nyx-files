@@ -11,6 +11,9 @@
 #include "Customizations.h"
 
 #include <QDateTime>
+#include <QDir>
+#include <QPointer>
+#include <QThreadPool>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -103,6 +106,8 @@ void FolderModel::open(const QByteArray &path) {
     beginResetModel();
     m_count = 0;
     m_pages.clear();
+    m_itemCounts.clear();
+    m_counting.clear();
     m_order.clear();
     m_inFlight.clear();
     m_selected.clear();
@@ -272,6 +277,7 @@ QString FolderModel::folderName() const {
 void FolderModel::reread(qint64 generation, int count) {
     // Rows of the old generation are dropped; the view asks for what it shows again.
     m_pages.clear();
+    m_itemCounts.clear();
     m_order.clear();
     m_inFlight.clear();
     m_pendingRows.clear();
@@ -381,7 +387,11 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const {
     case SizeRole:
         return row.value(QStringLiteral("size")).toDouble();
     case SizeTextRole:
-        if (kind == QLatin1String("folder") || row.value(QStringLiteral("gone")).toBool()) {
+        // A folder's size is how many items it holds, as legacy showed.
+        if (kind == QLatin1String("folder") || row.value(QStringLiteral("linkToFolder")).toBool()) {
+            return data(index, ItemCountTextRole);
+        }
+        if (row.value(QStringLiteral("gone")).toBool()) {
             return QString();
         }
         return QLocale().formattedDataSize(row.value(QStringLiteral("size")).toInteger(), 1,
@@ -412,6 +422,18 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const {
         return Customizations::shared().iconOf(pathAt(index.row()));
     case ClipMarkRole:
         return int(ClipboardMarks::shared().markOf(Wire::join(m_folder, rawName(index.row()))));
+    case ItemCountTextRole: {
+        if (!data(index, IsFolderRole).toBool()) {
+            return QString();
+        }
+        const QByteArray path = Wire::join(m_folder, rawName(index.row()));
+        const auto known = m_itemCounts.constFind(path);
+        if (known == m_itemCounts.cend()) {
+            countItems(path);
+            return QString();
+        }
+        return *known < 0 ? QString() : *known == 0 ? tr("No items") : tr("%n items", "", *known);
+    }
     case IconNameRole:
         return IconTheme::shared().forItem(QFile::decodeName(Wire::join(m_folder, rawName(index.row()))),
                                            data(index, IsFolderRole).toBool());
@@ -446,7 +468,37 @@ QHash<int, QByteArray> FolderModel::roleNames() const {
             {CustomColorRole, "customColor"},
             {CustomIconRole, "customIcon"},
             {ClipMarkRole, "clipMark"},
-            {IconNameRole, "iconName"}};
+            {IconNameRole, "iconName"},
+            {ItemCountTextRole, "itemCountText"}};
+}
+
+void FolderModel::countItems(const QByteArray &path) const {
+    if (m_counting.contains(path)) {
+        return;
+    }
+    m_counting.insert(path);
+    const bool hidden = m_showHidden;
+    QPointer<FolderModel> model(const_cast<FolderModel *>(this));
+    const quint64 opening = m_opening;
+    QThreadPool::globalInstance()->start([model, path, hidden, opening] {
+        QDir::Filters filters = QDir::AllEntries | QDir::NoDotAndDotDot | QDir::System;
+        if (hidden) {
+            filters |= QDir::Hidden;
+        }
+        const QDir dir(QFile::decodeName(path));
+        const int count = dir.exists() && dir.isReadable() ? int(dir.entryList(filters).size()) : -1;
+        QMetaObject::invokeMethod(model, [model, path, count, opening] {
+            if (!model || model->m_opening != opening) {
+                return;
+            }
+            model->m_counting.remove(path);
+            model->m_itemCounts.insert(path, count);
+            const int row = model->rowOfName(Wire::display(Wire::baseName(path)));
+            if (row >= 0) {
+                emit model->dataChanged(model->index(row), model->index(row), {ItemCountTextRole, SizeTextRole});
+            }
+        }, Qt::QueuedConnection);
+    });
 }
 
 void FolderModel::request(int page) const {

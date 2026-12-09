@@ -4,7 +4,7 @@
 <context>
     <name>ArchiveView</name>
     <message numerus="yes">
-        <location filename="../qml/components/ArchiveView.qml" line="179"/>
+        <location filename="../qml/components/ArchiveView.qml" line="186"/>
         <source>%n files</source>
         <translation>
             <numerusform>%n file</numerusform>
@@ -12,7 +12,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/ArchiveView.qml" line="182"/>
+        <location filename="../qml/components/ArchiveView.qml" line="189"/>
         <source>%n folders</source>
         <translation>
             <numerusform>%n folder</numerusform>
@@ -23,7 +23,8 @@
 <context>
     <name>CompressDialog</name>
     <message numerus="yes">
-        <location filename="../qml/components/CompressDialog.qml" line="56"/>
+        <location filename="../qml/components/CompressDialog.qml" line="54"/>
+        <location filename="../qml/components/CompressDialog.qml" line="58"/>
         <source>Compress %n items</source>
         <translation>
             <numerusform>Compress %n item</numerusform>
@@ -34,7 +35,7 @@
 <context>
     <name>ConflictDialog</name>
     <message numerus="yes">
-        <location filename="../qml/components/ConflictDialog.qml" line="112"/>
+        <location filename="../qml/components/ConflictDialog.qml" line="114"/>
         <source>Do this for the remaining %n clashes</source>
         <translation>
             <numerusform>Do this for the remaining %n clash</numerusform>
@@ -46,6 +47,28 @@
     <name>CustomizeDialog</name>
     <message numerus="yes">
         <location filename="../qml/components/CustomizeDialog.qml" line="98"/>
+        <source>%n items</source>
+        <translation>
+            <numerusform>%n item</numerusform>
+            <numerusform>%n items</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderModel</name>
+    <message numerus="yes">
+        <location filename="../src/models/FolderModel.cpp" line="435"/>
+        <source>%n items</source>
+        <translation>
+            <numerusform>%n item</numerusform>
+            <numerusform>%n items</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderPeek</name>
+    <message numerus="yes">
+        <location filename="../qml/components/FolderPeek.qml" line="62"/>
         <source>%n items</source>
         <translation>
             <numerusform>%n item</numerusform>
@@ -75,8 +98,8 @@
 <context>
     <name>ItemsView</name>
     <message numerus="yes">
-        <location filename="../qml/ItemsView.qml" line="19"/>
         <location filename="../qml/ItemsView.qml" line="20"/>
+        <location filename="../qml/ItemsView.qml" line="21"/>
         <source>%n items</source>
         <translation>
             <numerusform>%n item</numerusform>
@@ -106,7 +129,7 @@
 <context>
     <name>Main</name>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="71"/>
+        <location filename="../qml/Main.qml" line="80"/>
         <source>It runs on %n items, with your permissions.</source>
         <translation>
             <numerusform>It runs on %n item, with your permissions.</numerusform>
@@ -114,7 +137,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="594"/>
+        <location filename="../qml/Main.qml" line="647"/>
         <source>Delete %n items for good?</source>
         <translation>
             <numerusform>Delete %n item for good?</numerusform>
@@ -136,7 +159,15 @@
 <context>
     <name>Operations</name>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="106"/>
+        <location filename="../src/ops/Operations.cpp" line="91"/>
+        <source>Copied %n names</source>
+        <translation>
+            <numerusform>Copied %n name</numerusform>
+            <numerusform>Copied %n names</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ops/Operations.cpp" line="119"/>
         <source>Cut %n items</source>
         <translation>
             <numerusform>Cut %n item</numerusform>
@@ -144,7 +175,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="106"/>
+        <location filename="../src/ops/Operations.cpp" line="119"/>
         <source>Copied %n items</source>
         <translation>
             <numerusform>Copied %n item</numerusform>
@@ -152,7 +183,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="272"/>
+        <location filename="../src/ops/Operations.cpp" line="357"/>
         <source>Move %n items</source>
         <translation>
             <numerusform>Move %n item</numerusform>
@@ -160,7 +191,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="272"/>
+        <location filename="../src/ops/Operations.cpp" line="357"/>
         <source>Copy %n items</source>
         <translation>
             <numerusform>Copy %n item</numerusform>
@@ -168,7 +199,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="317"/>
+        <location filename="../src/ops/Operations.cpp" line="402"/>
         <source>Move %n items to Trash</source>
         <translation>
             <numerusform>Move %n item to Trash</numerusform>
@@ -176,7 +207,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="331"/>
+        <location filename="../src/ops/Operations.cpp" line="416"/>
         <source>Delete %n items</source>
         <translation>
             <numerusform>Delete %n item</numerusform>
@@ -184,7 +215,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="407"/>
+        <location filename="../src/ops/Operations.cpp" line="492"/>
         <source>%n items could not be deleted</source>
         <translation>
             <numerusform>%n item could not be deleted</numerusform>
@@ -192,7 +223,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="471"/>
+        <location filename="../src/ops/Operations.cpp" line="556"/>
         <source>Put back %n items</source>
         <translation>
             <numerusform>Put back %n item</numerusform>
@@ -200,7 +231,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="525"/>
+        <location filename="../src/ops/Operations.cpp" line="610"/>
         <source>Compress %n items</source>
         <translation>
             <numerusform>Compress %n item</numerusform>
@@ -208,7 +239,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ops/Operations.cpp" line="596"/>
+        <location filename="../src/ops/Operations.cpp" line="735"/>
         <source>%n items left as they were</source>
         <translation>
             <numerusform>%n item left as it was</numerusform>
@@ -219,7 +250,7 @@
 <context>
     <name>OverviewPage</name>
     <message numerus="yes">
-        <location filename="../qml/OverviewPage.qml" line="251"/>
+        <location filename="../qml/OverviewPage.qml" line="424"/>
         <source>%n items</source>
         <translation>
             <numerusform>%n item</numerusform>
@@ -268,7 +299,7 @@
 <context>
     <name>TenXer</name>
     <message numerus="yes">
-        <location filename="../qml/TenXer.qml" line="391"/>
+        <location filename="../qml/TenXer.qml" line="434"/>
         <source>Move %n items to the Trash?</source>
         <translation>
             <numerusform>Move %n item to the Trash?</numerusform>
@@ -276,7 +307,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/TenXer.qml" line="400"/>
+        <location filename="../qml/TenXer.qml" line="443"/>
         <source>Delete %n items for good?</source>
         <translation>
             <numerusform>Delete %n item for good?</numerusform>

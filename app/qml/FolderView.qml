@@ -542,8 +542,9 @@ FocusScope {
         model: visible ? view.folderModel : null
         // The icon size is the folder's own (Ctrl+scroll, Ctrl+= and Ctrl+-).
         readonly property int iconSize: view.browser ? view.browser.iconSize : 64
-        cellWidth: iconSize + 56
-        cellHeight: iconSize + 60
+        // A card a third wider than high, then two lines of name and a count under it.
+        cellWidth: Math.round((iconSize + 48) * 1.33) + 14
+        cellHeight: iconSize + 48 + 70
         currentIndex: -1
         ScrollBar.vertical: ScrollBar {}
         readonly property int perRow: Math.max(1, Math.floor(width / cellWidth))
@@ -880,7 +881,8 @@ FocusScope {
                 id: stripItem
                 width: 104
                 height: 104
-                iconSize: 48
+                // A frame of 72, its name under it.
+                iconSize: 24
                 editing: index >= 0 && index === view.renamingRow
                 Drag.dragType: Drag.Automatic
                 Drag.supportedActions: Qt.CopyAction | Qt.MoveAction

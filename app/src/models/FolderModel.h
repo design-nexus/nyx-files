@@ -63,6 +63,8 @@ public:
         ClipMarkRole,
         /// The theme icon the item takes (IconTheme::forItem).
         IconNameRole,
+        /// A folder's "N items" (counted in the background, so empty at first); empty for a file.
+        ItemCountTextRole,
     };
     Q_ENUM(Role)
     static constexpr int PageSize = 200;
@@ -186,8 +188,14 @@ private:
     QJsonObject sortParams() const;
     void setError(const BackendError &error);
 
+    /// Counts how many items the folder at `path` holds, off the main thread, then tells the view.
+    void countItems(const QByteArray &path) const;
+
     BackendClient *m_backend;
     QByteArray m_folder;
+    /// Folders' item counts, by path, for this listing; those being counted.
+    mutable QHash<QByteArray, int> m_itemCounts;
+    mutable QSet<QByteArray> m_counting;
     qint64 m_listing = -1;
     /// Bumped by each open, so a reply meant for an earlier one is dropped.
     quint64 m_opening = 0;
