@@ -69,6 +69,7 @@ private slots:
         QSignalSpy reworded(&settings, &AppSettings::dateFormatChanged);
         QCOMPARE(settings.modifiedText(now.addSecs(-300), now), QStringLiteral("5m ago"));
         QCOMPARE(settings.modifiedText(now.addSecs(-7200), now), QStringLiteral("2h ago"));
+        QCOMPARE(settings.modifiedText(now.addDays(-15), now), QStringLiteral("2w ago"));
         settings.setDateFormat(QStringLiteral("iso"));
         QCOMPARE(reworded.count(), 1);
         QCOMPARE(settings.modifiedText(now.addSecs(-300), now), QStringLiteral("2026-11-24 14:00"));

@@ -270,7 +270,8 @@ QString AppSettings::modifiedText(const QDateTime &when, const QDateTime &now) c
     if (format != QLatin1String("relative")) {
         return absolute(when, format);
     }
-    // Hours ago today, the weekday this week, else the date.
+    // As legacy: minutes or hours ago today, the weekday this week, weeks ago this month, then
+    // the day and time this year, the date before.
     const qint64 seconds = when.secsTo(now);
     if (seconds < 0) {
         return QLocale().toString(when, QLocale::ShortFormat);
@@ -284,8 +285,15 @@ QString AppSettings::modifiedText(const QDateTime &when, const QDateTime &now) c
     if (seconds < 86400) {
         return tr("%1h ago").arg(seconds / 3600);
     }
-    if (when.date().daysTo(now.date()) < 7) {
+    const qint64 days = when.date().daysTo(now.date());
+    if (days < 7) {
         return QLocale().dayName(when.date().dayOfWeek());
+    }
+    if (days <= 30) {
+        return tr("%1w ago").arg(days / 7);
+    }
+    if (when.date().year() == now.date().year()) {
+        return QLocale().toString(when, QStringLiteral("MMM d, HH:mm"));
     }
     return QLocale().toString(when.date(), QStringLiteral("MMM d, yyyy"));
 }
