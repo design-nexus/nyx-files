@@ -1282,6 +1282,14 @@ ApplicationWindow {
             onTriggered: window.windows.open([window.browser.location])
         }
         MenuRow { text: qsTr("Copy path"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyPathText([window.browser.location]) }
+        // The folder shown, pinned to the sidebar (and the Overview) or unpinned.
+        MenuRow {
+            readonly property bool pinned: window.browser !== null && window.places.isPinned(window.browser.location)
+            text: pinned ? qsTr("Unpin folder") : qsTr("Pin folder")
+            iconName: "view-pin-symbolic"
+            visible: window.browser !== null && window.browser.location.startsWith("/")
+            onTriggered: pinned ? window.places.unpin(window.browser.location) : window.places.pin(window.browser.location)
+        }
         MenuRow {
             text: qsTr("Show hidden files")
             shortcut: "Ctrl+H"

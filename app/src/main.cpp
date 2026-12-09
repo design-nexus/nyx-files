@@ -48,6 +48,8 @@
 Q_IMPORT_QML_PLUGIN(NyxFilesPlugin)
 
 int main(int argc, char *argv[]) {
+    // Menus are Files' own (ContextMenu), not the desktop's native ones.
+    QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuWindows);
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("nyx-files"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Files"));
