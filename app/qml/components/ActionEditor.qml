@@ -267,7 +267,7 @@ Popup {
                     id: library
                     Instantiator {
                         model: editor.examples
-                        delegate: MenuItem {
+                        delegate: MenuRow {
                             required property var modelData
                             text: modelData.name + " · " + modelData.requirements
                             onTriggered: editor.useExample(modelData)

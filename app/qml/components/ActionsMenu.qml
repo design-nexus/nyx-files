@@ -15,10 +15,11 @@ ContextMenu {
     signal chosen(var action)
 
     title: qsTr("Actions")
+    iconName: "system-run-symbolic"
 
     Instantiator {
         model: menu.actions
-        delegate: MenuItem {
+        delegate: MenuRow {
             required property var modelData
             text: modelData.name
             enabled: modelData.available

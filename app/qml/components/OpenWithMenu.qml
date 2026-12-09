@@ -22,10 +22,11 @@ ContextMenu {
     }
 
     title: qsTr("Open With")
+    iconName: "application-x-executable-symbolic"
 
     Instantiator {
         model: menu.choices
-        delegate: MenuItem {
+        delegate: MenuRow {
             required property var modelData
             text: modelData.isDefault ? qsTr("%1 (default)").arg(modelData.name) : modelData.name
             onTriggered: {
@@ -36,6 +37,6 @@ ContextMenu {
         onObjectAdded: (index, item) => menu.insertItem(index, item)
         onObjectRemoved: (index, item) => menu.removeItem(item)
     }
-    MenuSeparator { visible: menu.choices.length > 0; height: visible ? implicitHeight : 0 }
-    MenuItem { text: qsTr("Other Application…"); onTriggered: menu.othersRequested(menu.paths) }
+    MenuRule { visible: menu.choices.length > 0; height: visible ? implicitHeight : 0 }
+    MenuRow { text: qsTr("Other Application…"); onTriggered: menu.othersRequested(menu.paths) }
 }

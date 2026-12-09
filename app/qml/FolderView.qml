@@ -656,7 +656,7 @@ FocusScope {
     }
     ContextMenu {
         id: columnsMenu
-        MenuItem { text: qsTr("Reset Columns"); onTriggered: AppSettings.resetListColumns() }
+        MenuRow { text: qsTr("Reset Columns"); onTriggered: AppSettings.resetListColumns() }
     }
 
     // Compact List: small icons and names in columns that fill top to bottom, scrolled sideways.

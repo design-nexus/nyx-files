@@ -782,6 +782,24 @@ ApplicationWindow {
             onAccepted: window.ops.extract(extractTo.archive, decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, "")))
         }
     }
+    // Move to… / Copy to…: a folder to put the items in.
+    Loader {
+        id: transferTo
+        active: false
+        property var paths: []
+        property bool move: false
+        function ask(paths, move) {
+            transferTo.paths = paths
+            transferTo.move = move
+            active = true
+            item.title = move ? qsTr("Move To") : qsTr("Copy To")
+            item.currentFolder = "file://" + window.browser.location
+            item.open()
+        }
+        sourceComponent: FolderDialog {
+            onAccepted: window.ops.transferPaths(transferTo.paths, decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, "")), transferTo.move)
+        }
+    }
     // An action queued here opens the jobs list, as legacy's did; one refused says why.
     Connections {
         target: window.actions
@@ -851,10 +869,10 @@ ApplicationWindow {
         property string target
         property bool answered
         onAboutToShow: answered = false
-        MenuItem { text: qsTr("Copy Here"); onTriggered: { dropMenu.answered = true; window.transfers.answer(true, false); window.afterDrop(dropMenu.target) } }
-        MenuItem { text: qsTr("Move Here"); onTriggered: { dropMenu.answered = true; window.transfers.answer(false, true); window.afterDrop(dropMenu.target) } }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Cancel") }
+        MenuRow { text: qsTr("Copy Here"); onTriggered: { dropMenu.answered = true; window.transfers.answer(true, false); window.afterDrop(dropMenu.target) } }
+        MenuRow { text: qsTr("Move Here"); onTriggered: { dropMenu.answered = true; window.transfers.answer(false, true); window.afterDrop(dropMenu.target) } }
+        MenuRule {}
+        MenuRow { text: qsTr("Cancel") }
         onClosed: if (!answered) window.transfers.answer(false, false)
     }
 
@@ -873,17 +891,17 @@ ApplicationWindow {
             pathOpenWith.load([at])
             popup()
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Open")
             onTriggered: pathMenu.isFolder ? window.browser.goPath(pathMenu.path) : window.ops.open(pathMenu.path)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Open in New Tab")
             visible: pathMenu.isFolder
             height: visible ? implicitHeight : 0
             onTriggered: window.tabs.openTab(pathMenu.path)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Open in New Window")
             visible: pathMenu.isFolder && window.windows !== null
             height: visible ? implicitHeight : 0
@@ -895,36 +913,36 @@ ApplicationWindow {
             onOthersRequested: (paths) => openWithDialog.ask(paths)
             onFailed: (message) => notice.show(message)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Show in Folder")
             visible: !pathMenu.crumb && pathMenu.path !== "/"
             height: visible ? implicitHeight : 0
             onTriggered: window.browser.goPath(pathMenu.parentFolder)
         }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Cut"); visible: !pathMenu.crumb; height: visible ? implicitHeight : 0; onTriggered: window.ops.copyPaths([pathMenu.path], true) }
-        MenuItem { text: qsTr("Copy"); onTriggered: window.ops.copyPaths([pathMenu.path], false) }
-        MenuItem { text: qsTr("Copy Location"); onTriggered: window.ops.copyPathText([pathMenu.path]) }
-        MenuSeparator {}
-        MenuItem {
+        MenuRule {}
+        MenuRow { text: qsTr("Cut"); visible: !pathMenu.crumb; height: visible ? implicitHeight : 0; onTriggered: window.ops.copyPaths([pathMenu.path], true) }
+        MenuRow { text: qsTr("Copy"); onTriggered: window.ops.copyPaths([pathMenu.path], false) }
+        MenuRow { text: qsTr("Copy Location"); onTriggered: window.ops.copyPathText([pathMenu.path]) }
+        MenuRule {}
+        MenuRow {
             text: window.favorites.contains(pathMenu.path) ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
             onTriggered: window.favorites.contains(pathMenu.path) ? window.favorites.remove(pathMenu.path) : window.favorites.add(pathMenu.path)
         }
-        MenuItem {
+        MenuRow {
             text: window.places.isPinned(pathMenu.path) ? qsTr("Unpin from Sidebar") : qsTr("Pin to Sidebar")
             visible: pathMenu.isFolder
             height: visible ? implicitHeight : 0
             onTriggered: window.places.isPinned(pathMenu.path) ? window.places.unpin(pathMenu.path) : window.places.pin(pathMenu.path)
         }
-        MenuSeparator { visible: !pathMenu.crumb; height: visible ? implicitHeight : 0 }
-        MenuItem {
+        MenuRule { visible: !pathMenu.crumb; height: visible ? implicitHeight : 0 }
+        MenuRow {
             text: qsTr("Move to Trash")
             visible: !pathMenu.crumb
             height: visible ? implicitHeight : 0
             onTriggered: window.ops.trashPaths([pathMenu.path])
         }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Properties"); onTriggered: propertiesDialog.show(pathMenu.path) }
+        MenuRule {}
+        MenuRow { text: qsTr("Properties"); onTriggered: propertiesDialog.show(pathMenu.path) }
     }
 
     // A right click on an item in the Trash.
@@ -933,9 +951,9 @@ ApplicationWindow {
         objectName: "trashMenu"
         property int row: -1
         function show(at) { row = at; popup() }
-        MenuItem { text: qsTr("Restore"); onTriggered: window.ops.restore(window.trash.pathAt(trashMenu.row)) }
-        MenuSeparator {}
-        MenuItem {
+        MenuRow { text: qsTr("Restore"); onTriggered: window.ops.restore(window.trash.pathAt(trashMenu.row)) }
+        MenuRule {}
+        MenuRow {
             text: qsTr("Delete for Good…")
             onTriggered: {
                 const row = trashMenu.row
@@ -950,25 +968,26 @@ ApplicationWindow {
         id: tabMenu
         property int index: -1
         function show(at) { index = at; popup() }
-        MenuItem { text: qsTr("New Tab"); onTriggered: window.tabs.openTab() }
-        MenuItem { text: qsTr("Duplicate Tab"); onTriggered: window.tabs.duplicateTab(tabMenu.index) }
-        MenuItem {
+        MenuRow { text: qsTr("New Tab"); onTriggered: window.tabs.openTab() }
+        MenuRow { text: qsTr("Duplicate Tab"); onTriggered: window.tabs.duplicateTab(tabMenu.index) }
+        MenuRow {
             text: qsTr("Open in New Window")
             visible: window.windows !== null && window.tabs.folderAt(tabMenu.index).length > 0
             height: visible ? implicitHeight : 0
             onTriggered: window.windows.open([window.tabs.folderAt(tabMenu.index)])
         }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Close Tab"); enabled: window.tabs.count > 1; onTriggered: window.tabs.closeTab(tabMenu.index) }
-        MenuItem { text: qsTr("Close Other Tabs"); enabled: window.tabs.count > 1; onTriggered: window.tabs.closeOtherTabs(tabMenu.index) }
-        MenuItem {
+        MenuRule {}
+        MenuRow { text: qsTr("Close Tab"); enabled: window.tabs.count > 1; onTriggered: window.tabs.closeTab(tabMenu.index) }
+        MenuRow { text: qsTr("Close Other Tabs"); enabled: window.tabs.count > 1; onTriggered: window.tabs.closeOtherTabs(tabMenu.index) }
+        MenuRow {
             text: qsTr("Close Tabs to the Right")
             enabled: tabMenu.index < window.tabs.count - 1
             onTriggered: window.tabs.closeTabsAfter(tabMenu.index)
         }
     }
 
-    // A right click on items.
+    // A right click on items, laid out as legacy Files' item menu: the edit strip, opening, then
+    // copying and moving, then keeping, then deleting.
     ContextMenu {
         id: itemMenu
         objectName: "itemMenu"
@@ -976,32 +995,45 @@ ApplicationWindow {
         readonly property bool single: window.selectionCount === 1
         readonly property bool folder: row >= 0 && window.folderModel !== null && window.folderModel.isFolder(row)
         readonly property string path: row >= 0 && window.folderModel !== null ? window.folderModel.pathAt(row) : ""
+        property var paths: []
+        readonly property bool anyFolder: paths.some(path => window.folderModel !== null && window.folderModel.isFolder(window.folderModel.rowOfName(path.substring(path.lastIndexOf("/") + 1))))
+        readonly property bool archive: single && !folder && window.ops.archiveFormat(path) !== ""
         function show(at) {
             row = at
-            const paths = window.folderModel.selectedPaths()
+            paths = window.folderModel.selectedPaths()
             itemOpenWith.load(paths)
             window.actions.offer(paths)
             sendTo.targets = window.disks ? window.disks.sendTargets() : []
             popup()
         }
-        MenuItem { text: qsTr("Open"); visible: itemMenu.single && itemMenu.folder; height: visible ? implicitHeight : 0; onTriggered: window.openRow(itemMenu.row) }
-        MenuItem {
+        MenuIconStrip {
+            buttons: [
+                { icon: "edit-cut-symbolic", label: qsTr("Cut"), shortcut: "Ctrl+X", run: () => window.ops.copy(window.folderModel, true) },
+                { icon: "edit-copy-symbolic", label: qsTr("Copy"), shortcut: "Ctrl+C", run: () => window.ops.copy(window.folderModel, false) },
+                { icon: "edit-paste-symbolic", label: qsTr("Paste into Folder"), visible: itemMenu.single && itemMenu.folder, enabled: window.ops.canPaste,
+                  run: () => { const row = itemMenu.row; if (window.disks) window.disks.remember(window.folderModel.pathAt(row)); window.ops.paste(window.folderModel, row) } },
+                { icon: "document-edit-symbolic", label: qsTr("Rename…"), shortcut: "F2", visible: itemMenu.single, run: () => folderView.startRename() },
+                { icon: "user-trash-symbolic", label: qsTr("Move to Trash"), shortcut: "Delete", danger: true, run: () => window.ops.trash(window.folderModel) }
+            ]
+        }
+        MenuRow {
+            text: qsTr("Open")
+            iconName: "document-open-symbolic"
+            shortcut: "Enter"
+            visible: itemMenu.single
+            onTriggered: itemMenu.folder ? window.openRow(itemMenu.row) : window.ops.open(itemMenu.path)
+        }
+        MenuRow {
             text: qsTr("Open in New Tab")
+            iconName: "tab-new-symbolic"
             visible: itemMenu.single && itemMenu.folder
-            height: visible ? implicitHeight : 0
             onTriggered: window.tabs.openTab(itemMenu.path)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Open in New Window")
+            iconName: "window-new-symbolic"
             visible: itemMenu.single && itemMenu.folder && window.windows !== null
-            height: visible ? implicitHeight : 0
             onTriggered: window.windows.open([itemMenu.path])
-        }
-        MenuItem {
-            text: qsTr("Open")
-            visible: itemMenu.single && !itemMenu.folder
-            height: visible ? implicitHeight : 0
-            onTriggered: window.ops.open(itemMenu.path)
         }
         OpenWithMenu {
             id: itemOpenWith
@@ -1009,20 +1041,95 @@ ApplicationWindow {
             onOthersRequested: (paths) => openWithDialog.ask(paths)
             onFailed: (message) => notice.show(message)
         }
+        MenuRow {
+            text: qsTr("Quick Preview")
+            iconName: "view-reveal-symbolic"
+            shortcut: "Space"
+            visible: itemMenu.single && !itemMenu.folder
+            onTriggered: window.previewOpen = true
+        }
+        MenuRow {
+            text: qsTr("Run")
+            iconName: "media-playback-start-symbolic"
+            visible: itemMenu.single && !itemMenu.folder && window.ops.isProgram(itemMenu.path)
+            onTriggered: window.ops.run(itemMenu.path)
+        }
+        MenuRow {
+            text: qsTr("Open in Terminal")
+            iconName: "utilities-terminal-symbolic"
+            visible: itemMenu.single && itemMenu.folder
+            onTriggered: window.ops.openTerminal(itemMenu.path)
+        }
+        MenuRule {}
+        MenuRow {
+            text: qsTr("Duplicate")
+            iconName: "edit-copy-symbolic"
+            onTriggered: window.ops.duplicate(window.folderModel)
+        }
+        ContextMenu {
+            title: qsTr("Copy and Move")
+            iconName: "go-jump-symbolic"
+            MenuRow { text: qsTr("Move to…"); iconName: "go-jump-symbolic"; onTriggered: transferTo.ask(itemMenu.paths, true) }
+            MenuRow { text: qsTr("Copy to…"); iconName: "edit-copy-symbolic"; onTriggered: transferTo.ask(itemMenu.paths, false) }
+            // Send to: removable drives, and folders on them used lately.
+            ContextMenu {
+                id: sendTo
+                title: qsTr("Send to")
+                iconName: "drive-removable-media-symbolic"
+                property var targets: []
+                enabled: targets.length > 0
+                Instantiator {
+                    model: {
+                        const items = []
+                        for (const target of sendTo.targets) {
+                            items.push({ label: target.name, path: target.path })
+                            for (const folder of target.folders)
+                                items.push({ label: target.name + " › " + folder.slice(target.path.length + 1), path: folder })
+                        }
+                        return items
+                    }
+                    delegate: MenuRow {
+                        required property var modelData
+                        text: modelData.label
+                        iconName: "drive-removable-media-symbolic"
+                        onTriggered: {
+                            window.disks.remember(modelData.path)
+                            window.ops.transferPaths(window.folderModel.selectedPaths(), modelData.path, false)
+                        }
+                    }
+                    onObjectAdded: (index, item) => sendTo.insertItem(index, item)
+                    onObjectRemoved: (index, item) => sendTo.removeItem(item)
+                }
+            }
+            MenuRow { text: qsTr("New Folder with Selection"); iconName: "folder-new-symbolic"; onTriggered: window.ops.folderWithSelection(window.folderModel) }
+        }
+        ContextMenu {
+            title: qsTr("Copy as Text")
+            iconName: "edit-copy-symbolic"
+            MenuRow { text: itemMenu.paths.length > 1 ? qsTr("Copy Paths") : qsTr("Copy Path"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyPathText(itemMenu.paths) }
+            MenuRow { text: itemMenu.paths.length > 1 ? qsTr("Copy Names") : qsTr("Copy Name"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyNameText(itemMenu.paths) }
+        }
+        ContextMenu {
+            title: qsTr("Archive")
+            iconName: "package-x-generic-symbolic"
+            MenuRow { text: qsTr("Compress…"); iconName: "package-x-generic-symbolic"; onTriggered: compressDialog.ask(itemMenu.paths) }
+            MenuRow { text: qsTr("Extract Here"); iconName: "document-open-symbolic"; visible: itemMenu.archive; onTriggered: window.ops.extract(itemMenu.path) }
+            MenuRow { text: qsTr("Extract To…"); iconName: "folder-open-symbolic"; visible: itemMenu.archive; onTriggered: extractTo.ask(itemMenu.path) }
+        }
         // The user's actions: those placed at the top level, then the rest under Actions.
-        MenuSeparator { visible: window.actions.offered.length > 0; height: visible ? implicitHeight : 0 }
         Instantiator {
             model: window.topActions
-            delegate: MenuItem {
+            delegate: MenuRow {
                 required property var modelData
                 text: modelData.name
+                iconName: "system-run-symbolic"
                 enabled: modelData.available
                 onTriggered: window.runAction(modelData, window.folderModel.selectedPaths(), window.browser.location, false)
             }
             onObjectAdded: (index, item) => itemMenu.insertItem(itemMenu.indexOf(itemActionsAt) + index, item)
             onObjectRemoved: (index, item) => itemMenu.removeItem(item)
         }
-        MenuItem { id: itemActionsAt; visible: false; height: 0 }
+        MenuRow { id: itemActionsAt; visible: false }
         // Actions, a submenu only while some are offered there.
         Instantiator {
             model: window.submenuActions.length > 0 ? 1 : 0
@@ -1033,93 +1140,46 @@ ApplicationWindow {
             onObjectAdded: (index, menu) => itemMenu.insertMenu(itemMenu.indexOf(itemActionsAt), menu)
             onObjectRemoved: (index, menu) => itemMenu.removeMenu(menu)
         }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Cut"); onTriggered: window.ops.copy(window.folderModel, true) }
-        MenuItem { text: qsTr("Copy"); onTriggered: window.ops.copy(window.folderModel, false) }
-        MenuItem {
-            text: qsTr("Paste Into Folder")
+        MenuRule {}
+        MenuRow {
+            text: window.places.isPinned(itemMenu.path) ? qsTr("Unpin from Sidebar") : qsTr("Pin to Sidebar")
+            iconName: "view-pin-symbolic"
             visible: itemMenu.single && itemMenu.folder
-            height: visible ? implicitHeight : 0
-            enabled: window.ops.canPaste
+            onTriggered: window.places.isPinned(itemMenu.path) ? window.places.unpin(itemMenu.path) : window.places.pin(itemMenu.path)
+        }
+        MenuRow {
+            readonly property bool all: itemMenu.paths.length > 0 && itemMenu.paths.every(path => window.favorites.contains(path))
+            text: all ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
+            iconName: all ? "non-starred-symbolic" : "starred-symbolic"
             onTriggered: {
-                if (window.disks)
-                    window.disks.remember(window.folderModel.pathAt(itemMenu.row))
-                window.ops.paste(window.folderModel, itemMenu.row)
+                const remove = all
+                for (const path of itemMenu.paths)
+                    remove ? window.favorites.remove(path) : (window.favorites.contains(path) || window.favorites.add(path))
             }
         }
-        // Send to: removable drives, and folders on them used lately.
-        Menu {
-            id: sendTo
-            title: qsTr("Send to")
-            property var targets: []
-            enabled: targets.length > 0
-            Instantiator {
-                model: {
-                    const items = []
-                    for (const target of sendTo.targets) {
-                        items.push({ label: target.name, path: target.path })
-                        for (const folder of target.folders)
-                            items.push({ label: target.name + " › " + folder.slice(target.path.length + 1), path: folder })
-                    }
-                    return items
-                }
-                delegate: MenuItem {
-                    required property var modelData
-                    text: modelData.label
-                    onTriggered: {
-                        window.disks.remember(modelData.path)
-                        window.ops.transferPaths(window.folderModel.selectedPaths(), modelData.path, false)
-                    }
-                }
-                onObjectAdded: (index, item) => sendTo.insertItem(index, item)
-                onObjectRemoved: (index, item) => sendTo.removeItem(item)
-            }
-        }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Compress…"); onTriggered: compressDialog.ask(window.folderModel.selectedPaths()) }
-        MenuItem {
-            text: qsTr("Extract Here")
-            visible: itemMenu.single && !itemMenu.folder && window.ops.archiveFormat(itemMenu.path) !== ""
-            height: visible ? implicitHeight : 0
-            onTriggered: window.ops.extract(itemMenu.path)
-        }
-        MenuItem {
-            text: qsTr("Extract To…")
-            visible: itemMenu.single && !itemMenu.folder && window.ops.archiveFormat(itemMenu.path) !== ""
-            height: visible ? implicitHeight : 0
-            onTriggered: extractTo.ask(itemMenu.path)
-        }
-        MenuItem {
+        MenuRow {
             text: qsTr("Customize…")
-            onTriggered: customizeDialog.show(window.folderModel.selectedPaths(), itemMenu.path.substring(itemMenu.path.lastIndexOf("/") + 1), itemMenu.folder)
+            iconName: "applications-graphics-symbolic"
+            onTriggered: customizeDialog.show(itemMenu.paths, itemMenu.path.substring(itemMenu.path.lastIndexOf("/") + 1), itemMenu.folder)
         }
-        MenuItem { text: qsTr("Rename…"); visible: itemMenu.single; height: visible ? implicitHeight : 0; onTriggered: folderView.startRename() }
-        MenuSeparator {}
-        MenuItem {
-            text: window.favorites.contains(itemMenu.path) ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
-            visible: itemMenu.single
-            height: visible ? implicitHeight : 0
-            onTriggered: window.favorites.contains(itemMenu.path) ? window.favorites.remove(itemMenu.path) : window.favorites.add(itemMenu.path)
-        }
-        MenuItem {
-            text: qsTr("Pin to Sidebar")
-            visible: itemMenu.single && itemMenu.folder && !window.places.isPinned(itemMenu.path)
-            height: visible ? implicitHeight : 0
-            onTriggered: window.places.pin(itemMenu.path)
-        }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Move to Trash"); onTriggered: window.ops.trash(window.folderModel) }
-        MenuItem { text: qsTr("Delete for Good…"); onTriggered: window.deleteSelection() }
-        MenuSeparator { visible: itemMenu.single; height: visible ? implicitHeight : 0 }
-        MenuItem {
+        MenuRow {
             text: qsTr("Properties")
+            iconName: "document-properties-symbolic"
+            shortcut: "Alt+Enter"
             visible: itemMenu.single
-            height: visible ? implicitHeight : 0
             onTriggered: propertiesDialog.show(itemMenu.path)
+        }
+        MenuRule {}
+        MenuRow {
+            text: qsTr("Delete without Trash…")
+            iconName: "edit-delete-symbolic"
+            shortcut: "Shift+Delete"
+            danger: true
+            onTriggered: window.deleteSelection()
         }
     }
 
-    // A right click on empty space in a folder.
+    // A right click on empty space in a folder, as legacy Files' folder menu.
     ContextMenu {
         id: spaceMenu
         objectName: "spaceMenu"
@@ -1128,29 +1188,65 @@ ApplicationWindow {
             window.actions.offer([window.browser.location])
             popup()
         }
-        MenuItem { text: qsTr("New Folder"); onTriggered: window.ops.create(window.folderModel, true) }
-        MenuItem { text: qsTr("New File"); onTriggered: window.ops.create(window.folderModel, false) }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Paste"); enabled: window.ops.canPaste; onTriggered: window.pasteHere() }
-        MenuItem { text: qsTr("Select All"); onTriggered: window.folderModel.selectAll() }
-        MenuSeparator {}
-        MenuItem { text: window.ops.undoLabel.length > 0 ? qsTr("Undo %1").arg(window.ops.undoLabel) : qsTr("Undo"); enabled: window.ops.undoLabel.length > 0; onTriggered: window.ops.undo() }
-        MenuItem { text: window.ops.redoLabel.length > 0 ? qsTr("Redo %1").arg(window.ops.redoLabel) : qsTr("Redo"); enabled: window.ops.redoLabel.length > 0; onTriggered: window.ops.redo() }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Show Hidden Files"); checkable: true; checked: window.folderModel !== null && window.folderModel.showHidden; onTriggered: window.folderModel.showHidden = !window.folderModel.showHidden }
-        MenuSeparator { visible: window.actions.offered.length > 0; height: visible ? implicitHeight : 0 }
+        MenuIconStrip {
+            buttons: [
+                { icon: "folder-new-symbolic", label: qsTr("New Folder…"), shortcut: "Ctrl+Shift+N", run: () => window.ops.create(window.folderModel, true) },
+                { icon: "document-new-symbolic", label: qsTr("New File…"), run: () => window.ops.create(window.folderModel, false) },
+                { icon: "edit-paste-symbolic", label: qsTr("Paste"), shortcut: "Ctrl+V", enabled: window.ops.canPaste, run: () => window.pasteHere() },
+                { icon: "edit-select-all-symbolic", label: qsTr("Select All"), shortcut: "Ctrl+A", run: () => window.folderModel.selectAll() },
+                { icon: "view-refresh-symbolic", label: qsTr("Refresh"), shortcut: "Ctrl+R", run: () => window.folderModel.refresh() }
+            ]
+        }
+        MenuRow {
+            text: qsTr("Open in Terminal")
+            iconName: "utilities-terminal-symbolic"
+            visible: window.browser !== null && window.browser.location.startsWith("/")
+            onTriggered: window.ops.openTerminal(window.browser.location)
+        }
+        MenuRow {
+            text: qsTr("New Window")
+            iconName: "window-new-symbolic"
+            shortcut: "Ctrl+N"
+            visible: window.windows !== null
+            onTriggered: window.windows.open([window.browser.location])
+        }
+        MenuRow { text: qsTr("Copy Path"); iconName: "edit-copy-symbolic"; onTriggered: window.ops.copyPathText([window.browser.location]) }
+        MenuRow {
+            text: qsTr("Show Hidden Files")
+            shortcut: "Ctrl+H"
+            checkable: true
+            checked: window.folderModel !== null && window.folderModel.showHidden
+            onTriggered: window.folderModel.showHidden = !window.folderModel.showHidden
+        }
+        MenuRule {}
+        MenuRow {
+            text: window.ops.undoLabel.length > 0 ? qsTr("Undo %1").arg(window.ops.undoLabel) : qsTr("Undo")
+            iconName: "edit-undo-symbolic"
+            shortcut: "Ctrl+Z"
+            enabled: window.ops.undoLabel.length > 0
+            onTriggered: window.ops.undo()
+        }
+        MenuRow {
+            text: window.ops.redoLabel.length > 0 ? qsTr("Redo %1").arg(window.ops.redoLabel) : qsTr("Redo")
+            iconName: "edit-redo-symbolic"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: window.ops.redoLabel.length > 0
+            onTriggered: window.ops.redo()
+        }
+        MenuRule { visible: window.actions.offered.length > 0 }
         Instantiator {
             model: window.topActions
-            delegate: MenuItem {
+            delegate: MenuRow {
                 required property var modelData
                 text: modelData.name
+                iconName: "system-run-symbolic"
                 enabled: modelData.available
                 onTriggered: window.runAction(modelData, [window.browser.location], window.browser.location, true)
             }
             onObjectAdded: (index, item) => spaceMenu.insertItem(spaceMenu.indexOf(spaceActionsAt) + index, item)
             onObjectRemoved: (index, item) => spaceMenu.removeItem(item)
         }
-        MenuItem { id: spaceActionsAt; visible: false; height: 0 }
+        MenuRow { id: spaceActionsAt; visible: false }
         Instantiator {
             model: window.submenuActions.length > 0 ? 1 : 0
             delegate: ActionsMenu {
@@ -1160,23 +1256,29 @@ ApplicationWindow {
             onObjectAdded: (index, menu) => spaceMenu.insertMenu(spaceMenu.indexOf(spaceActionsAt), menu)
             onObjectRemoved: (index, menu) => spaceMenu.removeMenu(menu)
         }
+        MenuRule {}
+        MenuRow {
+            text: qsTr("Properties")
+            iconName: "document-properties-symbolic"
+            onTriggered: propertiesDialog.show(window.browser.location)
+        }
     }
 
     // The header's New menu.
     // The views beyond the three in the header.
     ContextMenu {
         id: viewsMenu
-        MenuItem { text: qsTr("Compact List (Ctrl+4)"); checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 3; onTriggered: window.tabBrowser.view = 3 }
-        MenuItem { text: qsTr("Gallery (Ctrl+5)"); checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 4; onTriggered: window.tabBrowser.view = 4 }
-        MenuItem { text: qsTr("Dual Pane (Ctrl+6)"); checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 5; onTriggered: window.tabBrowser.view = 5 }
+        MenuRow { text: qsTr("Compact List (Ctrl+4)"); checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 3; onTriggered: window.tabBrowser.view = 3 }
+        MenuRow { text: qsTr("Gallery (Ctrl+5)"); checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 4; onTriggered: window.tabBrowser.view = 4 }
+        MenuRow { text: qsTr("Dual Pane (Ctrl+6)"); checkable: true; checked: window.tabBrowser !== null && window.tabBrowser.view === 5; onTriggered: window.tabBrowser.view = 5 }
     }
     ContextMenu {
         id: newMenu
-        MenuItem { text: qsTr("New Folder"); enabled: window.inFolder; onTriggered: window.ops.create(window.folderModel, true) }
-        MenuItem { text: qsTr("New File"); enabled: window.inFolder; onTriggered: window.ops.create(window.folderModel, false) }
-        MenuSeparator {}
-        MenuItem { text: qsTr("New Tab"); onTriggered: window.tabs.openTab() }
-        MenuItem { text: qsTr("New Window"); enabled: window.windows !== null; onTriggered: window.windows.open([window.browser.location]) }
+        MenuRow { text: qsTr("New Folder"); enabled: window.inFolder; onTriggered: window.ops.create(window.folderModel, true) }
+        MenuRow { text: qsTr("New File"); enabled: window.inFolder; onTriggered: window.ops.create(window.folderModel, false) }
+        MenuRule {}
+        MenuRow { text: qsTr("New Tab"); onTriggered: window.tabs.openTab() }
+        MenuRow { text: qsTr("New Window"); enabled: window.windows !== null; onTriggered: window.windows.open([window.browser.location]) }
     }
 
     Popup {
@@ -1210,13 +1312,13 @@ ApplicationWindow {
     // The header's Appearance menu.
     ContextMenu {
         id: appearanceMenu
-        MenuItem { text: qsTr("Preview as Popup"); checkable: true; checked: !window.previewAsPanel; onTriggered: AppSettings.previewStyle = "popup" }
-        MenuItem { text: qsTr("Preview as Panel"); checkable: true; checked: window.previewAsPanel; onTriggered: AppSettings.previewStyle = "panel" }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Show Hidden Files"); checkable: true; enabled: window.inFolder; checked: window.folderModel !== null && window.folderModel.showHidden; onTriggered: window.folderModel.showHidden = !window.folderModel.showHidden }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Larger Icons (Ctrl+=)"); enabled: window.iconsShown && window.tabBrowser.iconSize < 160; onTriggered: window.tabBrowser.zoom(1) }
-        MenuItem { text: qsTr("Smaller Icons (Ctrl+-)"); enabled: window.iconsShown && window.tabBrowser.iconSize > 32; onTriggered: window.tabBrowser.zoom(-1) }
+        MenuRow { text: qsTr("Preview as Popup"); checkable: true; checked: !window.previewAsPanel; onTriggered: AppSettings.previewStyle = "popup" }
+        MenuRow { text: qsTr("Preview as Panel"); checkable: true; checked: window.previewAsPanel; onTriggered: AppSettings.previewStyle = "panel" }
+        MenuRule {}
+        MenuRow { text: qsTr("Show Hidden Files"); checkable: true; enabled: window.inFolder; checked: window.folderModel !== null && window.folderModel.showHidden; onTriggered: window.folderModel.showHidden = !window.folderModel.showHidden }
+        MenuRule {}
+        MenuRow { text: qsTr("Larger Icons (Ctrl+=)"); enabled: window.iconsShown && window.tabBrowser.iconSize < 160; onTriggered: window.tabBrowser.zoom(1) }
+        MenuRow { text: qsTr("Smaller Icons (Ctrl+-)"); enabled: window.iconsShown && window.tabBrowser.iconSize > 32; onTriggered: window.tabBrowser.zoom(-1) }
     }
 
     Notice {
@@ -1266,7 +1368,7 @@ ApplicationWindow {
                       cloud: model.cloud, connected: model.connected }
             popup()
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Open in New Tab")
             onTriggered: {
                 window.tabs.openTab()
@@ -1276,67 +1378,67 @@ ApplicationWindow {
                 else browser.goPath(placeMenu.place.path)
             }
         }
-        MenuItem {
+        MenuRow {
             text: placeMenu.place.locked ? qsTr("Unlock…") : qsTr("Mount")
             visible: !!placeMenu.place.volume && placeMenu.place.path.length === 0
             height: visible ? implicitHeight : 0
             onTriggered: window.openVolume(placeMenu.place.volume, placeMenu.place.locked, placeMenu.place.name)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Unmount")
             visible: !!placeMenu.place.volume && placeMenu.place.path.length > 0
             height: visible ? implicitHeight : 0
             onTriggered: window.disks.unmount(placeMenu.place.volume)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Eject")
             visible: !!placeMenu.place.volume && placeMenu.place.ejectable === true
             height: visible ? implicitHeight : 0
             onTriggered: window.disks.eject(placeMenu.place.volume)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Connect")
             visible: !!placeMenu.place.cloud && !placeMenu.place.connected
             height: visible ? implicitHeight : 0
             onTriggered: window.cloud.connectAccount(placeMenu.place.cloud)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Disconnect")
             visible: !!placeMenu.place.cloud && placeMenu.place.connected === true
             height: visible ? implicitHeight : 0
             onTriggered: window.cloud.disconnectAccount(placeMenu.place.cloud)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Disconnect")
             visible: !!placeMenu.place.uri
             height: visible ? implicitHeight : 0
             onTriggered: window.network.disconnectFrom(placeMenu.place.uri)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Connect to Server…")
             visible: placeMenu.place.section === 3 && window.network !== null
             height: visible ? implicitHeight : 0
             onTriggered: connectServer.ask("", "sftp://")
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Format…")
             visible: !!placeMenu.place.volume && placeMenu.place.removable === true && window.disks !== null && window.disks.formattable().length > 0
             height: visible ? implicitHeight : 0
             onTriggered: formatDialog.ask(placeMenu.place.volume, placeMenu.place.name)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Rename…")
             visible: !!placeMenu.place.volume && !placeMenu.place.locked
             height: visible ? implicitHeight : 0
             onTriggered: renameVolume.ask(placeMenu.place.volume, placeMenu.place.name)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Hide from Sidebar")
             visible: placeMenu.place.hideable === true
             height: visible ? implicitHeight : 0
             onTriggered: window.places.setHidden(placeMenu.place.key, true)
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Unpin")
             visible: placeMenu.place.section === 2
             height: visible ? implicitHeight : 0
@@ -1347,7 +1449,7 @@ ApplicationWindow {
             enabled: window.places.hiddenPlaces.length > 0
             Repeater {
                 model: window.places.hiddenPlaces
-                MenuItem {
+                MenuRow {
                     required property var modelData
                     text: modelData.name
                     onTriggered: window.places.setHidden(modelData.key, false)
@@ -1357,13 +1459,13 @@ ApplicationWindow {
         ContextMenu {
             title: qsTr("Section Colour")
             enabled: placeMenu.place.section > 0
-            MenuItem {
+            MenuRow {
                 text: qsTr("Theme colour")
                 onTriggered: window.places.setSectionColor(placeMenu.place.section, "")
             }
             Repeater {
                 model: Theme.swatchNames
-                MenuItem {
+                MenuRow {
                     required property string modelData
                     text: modelData.charAt(0).toUpperCase() + modelData.slice(1)
                     checkable: true
@@ -1372,13 +1474,13 @@ ApplicationWindow {
                 }
             }
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Coloured Icons")
             checkable: true
             checked: window.places.coloredIcons
             onTriggered: window.places.coloredIcons = !window.places.coloredIcons
         }
-        MenuItem {
+        MenuRow {
             text: qsTr("Reset Folder Order")
             onTriggered: window.places.resetFolderOrder()
         }
@@ -1395,6 +1497,7 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+Tab"; onActivated: window.tabs.next() }
     Shortcut { sequence: "Ctrl+Shift+Tab"; onActivated: window.tabs.previous() }
     Shortcut { sequence: "Ctrl+B"; onActivated: window.places.stepMode() }
+    Shortcut { sequence: "Ctrl+R"; enabled: window.inFolder; onActivated: window.folderModel.refresh() }
     Shortcut { sequence: "Ctrl+H"; onActivated: window.folderModel.showHidden = !window.folderModel.showHidden }
     Shortcut { sequences: [StandardKey.Copy]; enabled: window.selectionCount > 0; onActivated: window.ops.copy(window.folderModel, false) }
     Shortcut { sequences: [StandardKey.Cut]; enabled: window.selectionCount > 0; onActivated: window.ops.copy(window.folderModel, true) }

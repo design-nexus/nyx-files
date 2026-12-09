@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Effects
 
 import NyxFiles
+import NyxFiles.System
 
-// A right-click menu in the Files look.
+// A right-click menu in the Files look, as legacy Files' popover: its rows are MenuRows (with
+// MenuIconStrip at the top and MenuRules between groups); a submenu's row is made one too.
 Menu {
     id: menu
 
@@ -15,45 +18,51 @@ Menu {
         return count
     }
 
+    /// The icon its row takes as another menu's submenu.
+    property string iconName
+
     padding: 4
-    background: Rectangle {
+    overlap: 4
+    // As wide as its widest row asks (Basic's Menu doesn't look).
+    onAboutToShow: {
+        let widest = 220
+        for (let i = 0; i < count; ++i) {
+            const item = itemAt(i)
+            if (item && item.visible) widest = Math.max(widest, item.implicitWidth)
+        }
+        width = widest + leftPadding + rightPadding
+    }
+    // Rows declared as plain MenuItems still read well.
+    palette.windowText: Theme.text
+    palette.text: Theme.text
+    palette.buttonText: Theme.text
+    palette.highlightedText: Theme.text
+    palette.light: Theme.hover
+    palette.midlight: Theme.hover
+    palette.mid: Theme.panelEdge
+    palette.dark: Theme.panelEdge
+    palette.window: Theme.raised
+    palette.base: Theme.raised
+    font.family: Theme.family
+    font.pointSize: Theme.body
+
+    background: Item {
         implicitWidth: 220
-        radius: Theme.radius + 2
-        color: Theme.raised
-        border.width: 1
-        border.color: Theme.panelEdge
-    }
-    delegate: MenuItem {
-        id: entry
-        implicitHeight: 30
-        leftPadding: 12
-        rightPadding: 12
-        contentItem: Text {
-            text: entry.text
-            color: entry.enabled ? Theme.text : Theme.textDisabled
-            font.family: Theme.family
-            font.pointSize: Theme.body
-            verticalAlignment: Text.AlignVCenter
-            leftPadding: entry.checkable ? 20 : 0
+        RectangularShadow {
+            anchors.fill: card
+            offset.y: 12
+            blur: 32
+            radius: card.radius
+            color: Qt.rgba(0, 0, 0, Theme.light ? 0.18 : 0.55)
         }
-        indicator: Icon {
-            visible: entry.checkable && entry.checked
-            x: 10
-            anchors.verticalCenter: parent.verticalCenter
-            path: "M3.5 8.5 6.5 11.5 12.5 4.5"
-            color: Theme.accentText
-            size: 14
-        }
-        arrow: Icon {
-            visible: entry.subMenu !== null
-            x: entry.width - width - 8
-            anchors.verticalCenter: parent.verticalCenter
-            path: "m6 4 4 4-4 4"
-            size: 12
-        }
-        background: Rectangle {
-            radius: Theme.radius
-            color: entry.highlighted ? Theme.selection : "transparent"
+        Rectangle {
+            id: card
+            anchors.fill: parent
+            radius: SystemTheme.radiusDialog
+            color: Theme.raised
+            border.width: 1
+            border.color: Theme.panelEdge
         }
     }
+    delegate: MenuRow {}
 }

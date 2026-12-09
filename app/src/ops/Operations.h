@@ -39,6 +39,8 @@ public:
     Q_INVOKABLE void copyPaths(const QStringList &paths, bool cut);
     /// Puts the paths themselves on the clipboard, as text.
     Q_INVOKABLE void copyPathText(const QStringList &paths);
+    /// Puts the items' names on the clipboard as text, one a line.
+    Q_INVOKABLE void copyNameText(const QStringList &paths);
     /// Takes back what Files put on the clipboard (another program's stays).
     Q_INVOKABLE void clearClipboard();
     /// Copies (or moves) items named by path into `folder`, as a paste does: Dual Pane's F5 and F6.
@@ -93,6 +95,16 @@ public:
     Q_INVOKABLE void compress(const QStringList &paths, const QString &name, const QString &format, const QString &password = QString());
     Q_INVOKABLE void redo();
     Q_INVOKABLE void refreshHistory();
+    /// Copies the selection beside itself, numbered ("name (2)").
+    Q_INVOKABLE void duplicate(FolderModel *folder);
+    /// Makes a new folder in `folder` and moves the selection into it; its name is then edited
+    /// (`created`).
+    Q_INVOKABLE void folderWithSelection(FolderModel *folder);
+    /// Opens the desktop's terminal in `folder` (xdg-terminal-exec, else $TERMINAL).
+    Q_INVOKABLE void openTerminal(const QString &folder);
+    /// Runs a program file, in its own folder.
+    Q_INVOKABLE void run(const QString &path);
+    Q_INVOKABLE static bool isProgram(const QString &path);
 
     QVariantList conflicts() const { return m_conflicts; }
     bool canPaste() const;

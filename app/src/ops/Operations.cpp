@@ -16,6 +16,7 @@
 #include <QJsonObject>
 #include <QDir>
 #include <QPointer>
+#include <QProcess>
 #include <QFile>
 #include <QGuiApplication>
 #include <QMimeData>
@@ -76,6 +77,18 @@ void Operations::copyPathText(const QStringList &paths) {
     }
     QGuiApplication::clipboard()->setText(paths.join(u'\n'));
     emit notice(tr("Copied the location"));
+}
+
+void Operations::copyNameText(const QStringList &paths) {
+    QStringList names;
+    for (const QString &path : paths) {
+        names.append(QFileInfo(path).fileName());
+    }
+    if (names.isEmpty()) {
+        return;
+    }
+    QGuiApplication::clipboard()->setText(names.join(u'\n'));
+    emit notice(tr("Copied %n names", "", int(names.size())));
 }
 
 void Operations::clearClipboard() {
@@ -632,6 +645,60 @@ void Operations::open(const QString &path) {
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path))) {
         emit notice(tr("No program is set to open “%1”").arg(QFileInfo(path).fileName()));
     }
+}
+
+void Operations::duplicate(FolderModel *folder) {
+    if (folder && !folder->rawFolder().isEmpty()) {
+        transferPaths(folder->selectedPaths(), QFile::decodeName(folder->rawFolder()), false);
+    }
+}
+
+void Operations::folderWithSelection(FolderModel *folder) {
+    if (!folder || folder->rawFolder().isEmpty()) {
+        return;
+    }
+    QList<QByteArray> sources;
+    for (const QString &path : folder->selectedPaths()) {
+        sources.append(QFile::encodeName(path));
+    }
+    if (sources.isEmpty()) {
+        return;
+    }
+    m_backend->call(QStringLiteral("ops.create"),
+                    {{"into", Wire::encode(folder->rawFolder())}, {"name", tr("New Folder")}, {"kind", "folder"}, {"unique", true}}, this,
+                    [this, sources, folder = QPointer<FolderModel>(folder)](const QJsonValue &result, const BackendError &error) {
+                        if (!error.isNull()) {
+                            emit notice(error.message);
+                            return;
+                        }
+                        const QByteArray made = Wire::decode(result.toObject().value(QStringLiteral("path")));
+                        transfer(sources, made, true);
+                        if (folder) {
+                            emit created(folder, Wire::display(Wire::baseName(made)));
+                        }
+                    });
+}
+
+void Operations::openTerminal(const QString &folder) {
+    bool started = QProcess::startDetached(QStringLiteral("xdg-terminal-exec"), {QStringLiteral("--dir=") + folder}, folder);
+    const QString terminal = qEnvironmentVariable("TERMINAL");
+    if (!started && !terminal.isEmpty()) {
+        started = QProcess::startDetached(terminal, {}, folder);
+    }
+    if (!started) {
+        emit notice(tr("No terminal was found to open"));
+    }
+}
+
+void Operations::run(const QString &path) {
+    if (!QProcess::startDetached(path, {}, QFileInfo(path).absolutePath())) {
+        emit notice(tr("“%1” could not be run").arg(QFileInfo(path).fileName()));
+    }
+}
+
+bool Operations::isProgram(const QString &path) {
+    const QFileInfo info(path);
+    return info.isFile() && info.isExecutable();
 }
 
 void Operations::undo(bool overwrite) {

@@ -537,13 +537,13 @@ Popup {
                         }
                         ContextMenu {
                             id: moreMenu
-                            MenuItem { text: qsTr("Duplicate"); onTriggered: dialog.actions.duplicate(actionRow.modelData.id) }
-                            MenuItem {
+                            MenuRow { text: qsTr("Duplicate"); onTriggered: dialog.actions.duplicate(actionRow.modelData.id) }
+                            MenuRow {
                                 text: qsTr("Export…")
                                 onTriggered: folderAsk.ask(qsTr("Export this action to a folder"), (folder) => dialog.actions.exportTo(actionRow.modelData.id, folder))
                             }
-                            MenuSeparator {}
-                            MenuItem {
+                            MenuRule {}
+                            MenuRow {
                                 text: qsTr("Delete…")
                                 onTriggered: deleteConfirm.ask(qsTr("Delete “%1”?").arg(actionRow.modelData.name),
                                                                qsTr("Its folder and script are deleted."), qsTr("Delete"),
