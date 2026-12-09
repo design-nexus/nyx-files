@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Files: the Qt Quick app over `nyx-files-backend`.
 
+#include "app/Shots.h"
 #include "app/Windows.h"
 #include "backend/BackendClient.h"
 #include "history/FolderPicker.h"
@@ -104,6 +105,7 @@ int main(int argc, char *argv[]) {
 
     // The Nyx theme, followed live; Theme.qml reads it.
     SystemTheme::registerType();
+    IconTheme::registerType();
     AppSettings::registerType();
     Customizations::registerType();
     qmlRegisterType<CodeHighlighter>("NyxFiles.System", 1, 0, "CodeHighlighter");
@@ -120,6 +122,7 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider(QStringLiteral("thumbnail"), new ThumbnailProvider);
     engine.addImageProvider(QStringLiteral("preview"), new PreviewImageProvider);
     engine.addImageProvider(QStringLiteral("appicon"), new AppIconProvider);
+    engine.addImageProvider(QStringLiteral("icon"), new AppIconProvider(false));
     Windows windows(&engine, {{QStringLiteral("places"), QVariant::fromValue(&places)},
                               {QStringLiteral("recent"), QVariant::fromValue(&recent)},
                               {QStringLiteral("favorites"), QVariant::fromValue(&favorites)},
@@ -192,6 +195,7 @@ int main(int argc, char *argv[]) {
     if (!windows.open(folders)) {
         return 1;
     }
+    Shots::startIfAsked(&engine, windows.current());
     for (const QString &address : addresses) {
         network.connectTo(address);
     }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "PlacesModel.h"
 
+#include "../desktop/AppIcons.h"
 #include "../desktop/Cloud.h"
 #include "../desktop/Disks.h"
 #include "../desktop/Network.h"
@@ -42,6 +43,19 @@ const QString FavoritesIcon = QStringLiteral("M8 2l1.8 3.7 4 .6-2.9 2.8.7 4L8 11
 const QString TrashIcon = QStringLiteral("M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.7 9h5.6l.7-9");
 
 constexpr int DrivePollMs = 5000;
+
+QString themeIconOf(const QString &key, const QString &path, bool locked, bool removable, bool cloud) {
+    if (key == QLatin1String("overview")) return QStringLiteral("view-grid-symbolic");
+    if (key == QLatin1String("recent")) return QStringLiteral("document-open-recent-symbolic");
+    if (key == QLatin1String("favorites")) return QStringLiteral("starred-symbolic");
+    if (key == QLatin1String("trash")) return QStringLiteral("user-trash-symbolic");
+    if (cloud) return QStringLiteral("folder-remote-symbolic");
+    if (key.startsWith(QLatin1String("network:"))) return QStringLiteral("network-server-symbolic");
+    if (locked) return QStringLiteral("changes-prevent-symbolic");
+    if (key.startsWith(QLatin1String("drive:")) || key.startsWith(QLatin1String("volume:")))
+        return removable ? QStringLiteral("drive-removable-media-symbolic") : QStringLiteral("drive-harddisk-symbolic");
+    return path.isEmpty() ? QStringLiteral("folder-symbolic") : IconTheme::folderIcon(path, true);
+}
 
 QSettings settings() {
     return QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("nyx-files"), QStringLiteral("nyx-files"));
@@ -397,6 +411,8 @@ QVariant PlacesModel::data(const QModelIndex &index, int role) const {
         return place.path;
     case IconRole:
         return place.icon;
+    case ThemeIconRole:
+        return themeIconOf(place.key, place.path, place.locked, place.removable, !place.cloud.isEmpty());
     case UsedRole:
         return place.used;
     case FreeTextRole:
@@ -432,7 +448,7 @@ QHash<int, QByteArray> PlacesModel::roleNames() const {
     return {{SectionRole, "section"}, {NameRole, "name"},   {PathRole, "path"},
             {IconRole, "icon"},       {UsedRole, "used"}, {FreeTextRole, "freeText"},
             {PageRole, "page"}, {FirstInSectionRole, "firstInSection"}, {KeyRole, "key"},
-            {HideableRole, "hideable"}, {VolumeRole, "volume"}, {LockedRole, "locked"}, {EjectableRole, "ejectable"}, {RemovableRole, "removable"}, {UriRole, "uri"}, {CloudRole, "cloud"}, {ConnectedRole, "connected"}};
+            {HideableRole, "hideable"}, {VolumeRole, "volume"}, {LockedRole, "locked"}, {EjectableRole, "ejectable"}, {RemovableRole, "removable"}, {UriRole, "uri"}, {CloudRole, "cloud"}, {ConnectedRole, "connected"}, {ThemeIconRole, "themeIcon"}};
 }
 
 void PlacesModel::setDisks(Disks *disks) {

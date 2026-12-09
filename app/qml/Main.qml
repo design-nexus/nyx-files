@@ -292,6 +292,7 @@ ApplicationWindow {
                             compact: sidebar.compact
                             text: placeRow.model.name
                             iconPath: placeRow.model.icon
+                            iconName: placeRow.model.page === 4 && window.trash.count > 0 ? "user-trash-full-symbolic" : placeRow.model.themeIcon
                             iconFilled: placeRow.model.page === 3
                             sectionColor: window.places.coloredIcons || selected ? placeRow.sectionColor : Theme.textDim
                             used: placeRow.model.section === 3 && placeRow.model.page === 0 ? placeRow.model.used : -1
@@ -861,6 +862,7 @@ ApplicationWindow {
     // Overview, a crumb, a column other than the current folder's.
     ContextMenu {
         id: pathMenu
+        objectName: "pathMenu"
         property string path
         property bool isFolder
         /// A crumb: an ancestor of the folder shown, not offered for the Trash.
@@ -928,6 +930,7 @@ ApplicationWindow {
     // A right click on an item in the Trash.
     ContextMenu {
         id: trashMenu
+        objectName: "trashMenu"
         property int row: -1
         function show(at) { row = at; popup() }
         MenuItem { text: qsTr("Restore"); onTriggered: window.ops.restore(window.trash.pathAt(trashMenu.row)) }
@@ -968,6 +971,7 @@ ApplicationWindow {
     // A right click on items.
     ContextMenu {
         id: itemMenu
+        objectName: "itemMenu"
         property int row: -1
         readonly property bool single: window.selectionCount === 1
         readonly property bool folder: row >= 0 && window.folderModel !== null && window.folderModel.isFolder(row)
@@ -1118,6 +1122,7 @@ ApplicationWindow {
     // A right click on empty space in a folder.
     ContextMenu {
         id: spaceMenu
+        objectName: "spaceMenu"
         // The folder shown is what its actions run on.
         function show() {
             window.actions.offer([window.browser.location])
@@ -1253,6 +1258,7 @@ ApplicationWindow {
     // A place's menu: hide it, unpin it, show hidden places again, colour its section.
     ContextMenu {
         id: placeMenu
+        objectName: "placeMenu"
         property var place: ({})
         function show(model, color) {
             place = { key: model.key, name: model.name, section: model.section, path: model.path, hideable: model.hideable,

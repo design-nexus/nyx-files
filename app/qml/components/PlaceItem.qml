@@ -11,6 +11,8 @@ AbstractButton {
     id: place
 
     property string iconPath
+    /// The symbolic theme icon; `iconPath` draws it where the theme has none.
+    property string iconName
     property color sectionColor: Theme.sectionFolders
     property bool iconFilled: false
     property string badge
@@ -46,6 +48,7 @@ AbstractButton {
             visible: place.compact
             anchors.centerIn: parent
             path: place.iconPath
+            name: place.iconName
             color: place.sectionColor
             fill: place.iconFilled ? place.sectionColor : "transparent"
         }
@@ -57,6 +60,7 @@ AbstractButton {
             spacing: 13
             Icon {
                 path: place.iconPath
+                name: place.iconName
                 color: place.sectionColor
                 fill: place.iconFilled ? place.sectionColor : "transparent"
             }

@@ -25,6 +25,8 @@ public:
         ExtraRole,
         /// The `image://thumbnail/` id of a file Files can make a thumbnail of; empty otherwise.
         ThumbnailRole,
+        /// The theme icon the item takes (IconTheme::forItem).
+        IconNameRole,
     };
     Q_ENUM(Role)
 

@@ -5,6 +5,7 @@
 
 #include "../backend/BackendClient.h"
 #include "../backend/Wire.h"
+#include "../desktop/AppIcons.h"
 #include "../settings/AppSettings.h"
 #include "../thumbnails/Thumbnails.h"
 #include "Customizations.h"
@@ -411,6 +412,9 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const {
         return Customizations::shared().iconOf(pathAt(index.row()));
     case ClipMarkRole:
         return int(ClipboardMarks::shared().markOf(Wire::join(m_folder, rawName(index.row()))));
+    case IconNameRole:
+        return IconTheme::shared().forItem(QFile::decodeName(Wire::join(m_folder, rawName(index.row()))),
+                                           data(index, IsFolderRole).toBool());
     case ThumbnailRole: {
         const QJsonValue name = row.value(QStringLiteral("name"));
         if (kind != QLatin1String("file") || !Thumbnails::canMake(Wire::display(name))) {
@@ -441,7 +445,8 @@ QHash<int, QByteArray> FolderModel::roleNames() const {
             {ThumbnailRole, "thumbnail"},
             {CustomColorRole, "customColor"},
             {CustomIconRole, "customIcon"},
-            {ClipMarkRole, "clipMark"}};
+            {ClipMarkRole, "clipMark"},
+            {IconNameRole, "iconName"}};
 }
 
 void FolderModel::request(int page) const {

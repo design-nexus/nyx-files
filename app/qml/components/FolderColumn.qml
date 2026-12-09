@@ -54,6 +54,8 @@ Rectangle {
             required property string customColor
             required property string customIcon
             required property int clipMark
+            required property string iconName
+            required property bool hidden
             Accessible.role: Accessible.ListItem
             Accessible.name: loaded ? name : ""
             Accessible.selectable: true
@@ -80,6 +82,10 @@ Rectangle {
                 spacing: 9
                 Icon {
                     visible: !entry.customIcon.startsWith("emoji:")
+                    size: 18
+                    opacity: entry.hidden ? 0.6 : 1
+                    name: entry.customIcon.length > 0 || !entry.loaded ? "" : entry.iconName
+                    colored: true
                     path: entry.customIcon.length > 0 ? entry.customIcon
                         : entry.isFolder ? "M2 4.5h4l1.5 1.5H14v6.5H2z" : "M4 2h5l3 3v9H4zM9 2v3h3"
                     color: entry.customColor.length > 0 ? entry.customColor : entry.isFolder ? Theme.accent : Theme.folderIcon

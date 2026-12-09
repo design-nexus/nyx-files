@@ -31,6 +31,9 @@ Rectangle {
     required property string customIcon
     /// On the clipboard: 1 copied, 2 cut.
     required property int clipMark
+    /// The theme icon it takes, and whether it's hidden (drawn dimmed, as legacy Files did).
+    required property string iconName
+    required property bool hidden
     /// The columns after Name, `[{key, width}]` in order; the name takes the rest, up to 600 px.
     property var columns: AppSettings.listColumns
     /// Columns that give way as the list narrows, so the name keeps its room.
@@ -69,16 +72,15 @@ Rectangle {
             Layout.preferredWidth: 600
             Layout.minimumWidth: 160
             spacing: 12
-            Rectangle {
-                width: 18; height: 18; radius: 5
-                color: "transparent"
-                border.width: 1
-                border.color: Qt.rgba(Theme.textDim.r, Theme.textDim.g, Theme.textDim.b, 0.28)
+            Item {
+                width: 18; height: 18
+                opacity: row.hidden ? 0.6 : 1
                 Icon {
                     visible: !row.customIcon.startsWith("emoji:")
                     anchors.centerIn: parent
-                    size: 11
-                    strokeWidth: 1.6
+                    size: 18
+                    name: row.customIcon.length > 0 || !row.loaded ? "" : row.iconName
+                    colored: true
                     color: row.customColor.length > 0 ? row.customColor : Theme.folderIcon
                     path: row.customIcon.length > 0 ? row.customIcon
                         : row.isFolder ? "M2 4.5h4l1.5 1.5H14v6.5H2z" : "M4 2h5l3 3v9H4zM9 2v3h3"

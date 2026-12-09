@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "TestSupport.h"
 #include "settings/AppSettings.h"
+#include "desktop/AppIcons.h"
 #include "theme/SystemTheme.h"
 
 #include <QFile>
@@ -36,6 +37,7 @@ private slots:
         TestSupport::requirePrivateHome();
         QQuickStyle::setStyle(QStringLiteral("Basic"));
         SystemTheme::registerType();
+        IconTheme::registerType();
         AppSettings::registerType();
     }
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "ItemListModel.h"
 
+#include "../desktop/AppIcons.h"
 #include "../settings/AppSettings.h"
 #include "../thumbnails/Thumbnails.h"
 
@@ -144,6 +145,8 @@ QVariant ItemListModel::data(const QModelIndex &index, int role) const {
         return whenText(row.item.when.isValid() ? row.item.when : row.modified);
     case ExtraRole:
         return row.item.extra;
+    case IconNameRole:
+        return IconTheme::shared().forItem(row.item.path, row.isFolder);
     case ThumbnailRole:
         if (row.isFolder || !Thumbnails::canMake(QFileInfo(row.item.path).fileName())) {
             return QString();
@@ -159,5 +162,5 @@ QHash<int, QByteArray> ItemListModel::roleNames() const {
             {IsFolderRole, "isFolder"}, {ExistsRole, "exists"},     {SizeTextRole, "sizeText"},
             {KindTextRole, "kindText"}, {WhenRole, "when"},         {WhenTextRole, "whenText"},
             {ExtraRole, "extra"},
-            {ThumbnailRole, "thumbnail"}};
+            {ThumbnailRole, "thumbnail"}, {IconNameRole, "iconName"}};
 }

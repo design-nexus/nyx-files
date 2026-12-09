@@ -26,6 +26,8 @@ Rectangle {
     required property string customIcon
     /// On the clipboard: 1 copied, 2 cut.
     required property int clipMark
+    required property string iconName
+    required property bool hidden
     readonly property color tint: customColor.length > 0 ? customColor : isFolder ? Theme.accent : Theme.folderIcon
     property int iconSize: 64
 
@@ -70,7 +72,10 @@ Rectangle {
             Icon {
                 visible: !picture.visible && !tile.customIcon.startsWith("emoji:")
                 anchors.centerIn: parent
+                opacity: tile.hidden ? 0.6 : 1
                 size: tile.iconSize
+                name: tile.customIcon.length > 0 || !tile.loaded ? "" : tile.iconName
+                colored: true
                 strokeWidth: 0.9
                 color: tile.tint
                 fill: tile.isFolder && tile.customIcon.length === 0 ? Qt.rgba(tile.tint.r, tile.tint.g, tile.tint.b, 0.18) : "transparent"

@@ -40,6 +40,7 @@ qt_add_library(nyx_files_core STATIC
     src/render/CodeHighlighter.cpp src/render/CodeHighlighter.h
     src/render/Preview.cpp src/render/Preview.h
     src/render/Sandbox.cpp src/render/Sandbox.h
+    src/app/Shots.cpp src/app/Shots.h
     src/app/Windows.cpp src/app/Windows.h
     src/desktop/AppIcons.cpp src/desktop/AppIcons.h
     src/desktop/DesktopApps.cpp src/desktop/DesktopApps.h

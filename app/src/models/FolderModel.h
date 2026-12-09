@@ -61,6 +61,8 @@ public:
         CustomIconRole,
         /// On the clipboard from Files: 0 not, 1 copied, 2 cut.
         ClipMarkRole,
+        /// The theme icon the item takes (IconTheme::forItem).
+        IconNameRole,
     };
     Q_ENUM(Role)
     static constexpr int PageSize = 200;

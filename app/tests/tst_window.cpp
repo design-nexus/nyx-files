@@ -55,6 +55,7 @@ private slots:
         Sandbox::sandboxed();
         QQuickStyle::setStyle(QStringLiteral("Basic"));
         SystemTheme::registerType();
+        IconTheme::registerType();
         AppSettings::registerType();
         Customizations::registerType();
         qmlRegisterType<CodeHighlighter>("NyxFiles.System", 1, 0, "CodeHighlighter");
@@ -94,6 +95,7 @@ private slots:
         engine.addImageProvider(QStringLiteral("thumbnail"), new ThumbnailProvider);
         engine.addImageProvider(QStringLiteral("preview"), new PreviewImageProvider);
         engine.addImageProvider(QStringLiteral("appicon"), new AppIconProvider);
+        engine.addImageProvider(QStringLiteral("icon"), new AppIconProvider(false));
         engine.setInitialProperties({{"tabs", QVariant::fromValue(&tabs)},
                                      {"places", QVariant::fromValue(&places)},
                                      {"recent", QVariant::fromValue(&recent)},
@@ -398,6 +400,7 @@ private slots:
         engine.addImageProvider(QStringLiteral("thumbnail"), new ThumbnailProvider);
         engine.addImageProvider(QStringLiteral("preview"), new PreviewImageProvider);
         engine.addImageProvider(QStringLiteral("appicon"), new AppIconProvider);
+        engine.addImageProvider(QStringLiteral("icon"), new AppIconProvider(false));
         engine.setInitialProperties({{"tabs", QVariant::fromValue(&tabs)},
                                      {"places", QVariant::fromValue(&places)},
                                      {"recent", QVariant::fromValue(&recent)},
@@ -674,6 +677,7 @@ private slots:
         engine.addImageProvider(QStringLiteral("thumbnail"), new ThumbnailProvider);
         engine.addImageProvider(QStringLiteral("preview"), new PreviewImageProvider);
         engine.addImageProvider(QStringLiteral("appicon"), new AppIconProvider);
+        engine.addImageProvider(QStringLiteral("icon"), new AppIconProvider(false));
         Windows windows(&engine, {{"places", QVariant::fromValue(&places)},
                                   {"recent", QVariant::fromValue(&recent)},
                                   {"favorites", QVariant::fromValue(&favorites)},

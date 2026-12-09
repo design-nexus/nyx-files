@@ -21,6 +21,7 @@ Rectangle {
     required property string sizeText
     required property string kindText
     required property string whenText
+    required property string iconName
     property bool selected: false
     property bool showFolder: true
     property bool showKind: true
@@ -54,14 +55,13 @@ Rectangle {
             Layout.preferredWidth: 380
             Layout.maximumWidth: 420
             spacing: 12
-            Rectangle {
-                width: 18; height: 18; radius: 5
-                color: "transparent"
-                border.width: 1
-                border.color: Qt.rgba(Theme.textDim.r, Theme.textDim.g, Theme.textDim.b, 0.28)
+            Item {
+                width: 18; height: 18
                 Icon {
                     anchors.centerIn: parent
-                    size: 11
+                    size: 18
+                    name: row.iconName
+                    colored: true
                     strokeWidth: 1.6
                     color: Theme.folderIcon
                     path: row.isFolder ? "M2 4.5h4l1.5 1.5H14v6.5H2z" : "M4 2h5l3 3v9H4zM9 2v3h3"

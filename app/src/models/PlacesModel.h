@@ -48,6 +48,8 @@ public:
         CloudRole,
         /// The location is connected (a cloud account mounted).
         ConnectedRole,
+        /// The symbolic theme icon it takes, as legacy Files' sidebar chose it.
+        ThemeIconRole,
     };
     Q_ENUM(Role)
     enum Section { Pages, Folders, Pinned, Storage };

@@ -10,6 +10,8 @@ AbstractButton {
     id: button
 
     property string iconPath
+    /// The symbolic theme icon; `iconPath` draws it where the theme has none.
+    property string iconName
     property string label
     property color iconColor: checked ? Theme.accentText : enabled ? Theme.textDim : Theme.textDisabled
 
@@ -31,6 +33,7 @@ AbstractButton {
         Icon {
             anchors.centerIn: parent
             path: button.iconPath
+            name: button.iconName
             color: button.iconColor
         }
     }

@@ -11,6 +11,7 @@ AbstractButton {
     id: button
 
     property string iconPath
+    property string iconName
     property bool menu: false
 
     implicitHeight: Theme.controlSize
@@ -29,7 +30,7 @@ AbstractButton {
             id: row
             anchors.centerIn: parent
             spacing: 8
-            Icon { visible: button.iconPath.length > 0; path: button.iconPath; color: Theme.text; size: 15 }
+            Icon { visible: button.iconPath.length > 0 || button.iconName.length > 0; path: button.iconPath; name: button.iconName; color: Theme.text; size: 15 }
             Text {
                 text: button.text
                 color: Theme.text
