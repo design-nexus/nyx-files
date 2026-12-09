@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 import NyxFiles
+import NyxFiles.System
 
 // Properties of one item, as legacy Files showed them: what it is, where, how big (a folder
 // counted as you watch), when it changed, what opens it, and who may read, write and run it.
@@ -118,6 +119,8 @@ Popup {
             Layout.fillWidth: true
             spacing: 14
             Icon {
+                name: dialog.properties.path.length > 0 ? IconTheme.forItem(dialog.properties.path, dialog.properties.isFolder) : ""
+                colored: true
                 path: dialog.properties.isFolder ? "M2 4.5h4l1.5 1.5H14v6.5H2z" : "M4 2h5l3 3v9H4zM9 2v3h3"
                 color: dialog.properties.isFolder ? Theme.accent : Theme.folderIcon
                 size: 40

@@ -858,7 +858,7 @@ ApplicationWindow {
         function onStarted(job) { jobsIndicator.openList() }
         function onFailed(message) { notice.show(message) }
     }
-    ConfirmDialog { id: confirm }
+    ConfirmDialog { id: confirm; objectName: "confirmDialog" }
     // 10xer mode's keys, which the views send their keys to first while it is on.
     readonly property var tenxer: tenxerKeys
     /// The preview shown: in the panel, or the popup.
@@ -878,6 +878,7 @@ ApplicationWindow {
     CustomizeDialog { id: customizeDialog }
     PropertiesDialog {
         id: propertiesDialog
+        objectName: "propertiesDialog"
         properties: window.properties
         favorites: window.favorites
         onFailed: (message) => notice.show(message)
@@ -889,6 +890,7 @@ ApplicationWindow {
     }
     SettingsDialog {
         id: settingsDialog
+        objectName: "settingsDialog"
         updates: window.updates
         places: window.places
         theme: SystemTheme
