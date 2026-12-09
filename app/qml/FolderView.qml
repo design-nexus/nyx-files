@@ -487,6 +487,8 @@ FocusScope {
                 }
                 TapHandler {
                     acceptedButtons: Qt.RightButton
+                    // Taken by the item, so the empty space's menu doesn't open over its own.
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
                     onTapped: { list.currentIndex = rowItem.index; view.requestContext(rowItem.index) }
                 }
                 onRenameAccepted: (name) => view.finishRename(name)
@@ -656,6 +658,8 @@ FocusScope {
             }
             TapHandler {
                 acceptedButtons: Qt.RightButton
+                // Taken by the item, so the empty space's menu doesn't open over its own.
+                gesturePolicy: TapHandler.ReleaseWithinBounds
                 onTapped: { grid.currentIndex = tileItem.index; view.requestContext(tileItem.index) }
             }
             onRenameAccepted: (name) => view.finishRename(name)
@@ -869,6 +873,8 @@ FocusScope {
             }
             TapHandler {
                 acceptedButtons: Qt.RightButton
+                // Taken by the item, so the empty space's menu doesn't open over its own.
+                gesturePolicy: TapHandler.ReleaseWithinBounds
                 onTapped: { compact.currentIndex = compactItem.index; view.requestContext(compactItem.index) }
             }
             RowLayout {
@@ -977,6 +983,8 @@ FocusScope {
                 }
                 TapHandler {
                     acceptedButtons: Qt.RightButton
+                    // Taken by the item, so the empty space's menu doesn't open over its own.
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
                     onTapped: { strip.currentIndex = stripItem.index; view.requestContext(stripItem.index) }
                 }
                 onRenameAccepted: (name) => view.finishRename(name)

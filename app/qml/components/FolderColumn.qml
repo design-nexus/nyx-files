@@ -68,6 +68,7 @@ Rectangle {
             HoverHandler { id: hover }
             TapHandler {
                 acceptedButtons: Qt.RightButton
+                gesturePolicy: TapHandler.ReleaseWithinBounds
                 onTapped: column.menuRow(entry.index)
             }
             TapHandler {

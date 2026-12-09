@@ -373,6 +373,37 @@ private slots:
         clickHeading("name", 2);
         QTRY_COMPARE(folders.sortKey(), QStringLiteral("name"));
 
+        // A right click on a row opens the item menu, not empty space's over it; on empty space,
+        // empty space's.
+        {
+            auto *itemMenu = window->findChild<QObject *>(QStringLiteral("itemMenu"));
+            auto *spaceMenu = window->findChild<QObject *>(QStringLiteral("spaceMenu"));
+            QVERIFY(itemMenu && spaceMenu);
+            QQuickItem *row = nullptr;
+            const std::function<void(QQuickItem *)> firstRow = [&](QQuickItem *parent) {
+                for (QQuickItem *child : parent->childItems()) {
+                    if (!row && child->property("isFolder").isValid() && child->property("name").toString() == QStringLiteral("a.md")) {
+                        row = child;
+                    }
+                    firstRow(child);
+                }
+            };
+            firstRow(list);
+            QVERIFY(row);
+            const QPoint onRow = row->mapToScene(QPointF(row->width() / 3, row->height() / 2)).toPoint();
+            QTest::mouseClick(window, Qt::RightButton, {}, onRow);
+            QTRY_VERIFY(itemMenu->property("visible").toBool());
+            QVERIFY(!spaceMenu->property("visible").toBool());
+            QMetaObject::invokeMethod(itemMenu, "close");
+            QTRY_VERIFY(!itemMenu->property("visible").toBool());
+            const QPoint below = list->mapToScene(QPointF(list->width() / 2, list->height() - 20)).toPoint();
+            QTest::mouseClick(window, Qt::RightButton, {}, below);
+            QTRY_VERIFY(spaceMenu->property("visible").toBool());
+            QVERIFY(!itemMenu->property("visible").toBool());
+            QMetaObject::invokeMethod(spaceMenu, "close");
+            QTRY_VERIFY(!spaceMenu->property("visible").toBool());
+        }
+
         // Tiled narrow, the panel and its list stay inside the window.
         window->resize(800, 900);
         QTRY_COMPARE(window->width(), 800);

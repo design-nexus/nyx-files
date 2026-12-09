@@ -42,6 +42,7 @@ Rectangle {
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
+        gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: row.menuRequested()
     }
 
