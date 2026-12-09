@@ -98,7 +98,7 @@ QtObject {
     readonly property int headerHeight: 48 + densityStep
     readonly property int sidebarWidth: 229
     readonly property int placeHeight: Math.round((33 + densityStep) * Math.max(1, scale))
-    readonly property int rowHeight: Math.round((30 + densityStep) * Math.max(1, scale))
+    readonly property int rowHeight: Math.round((34 + densityStep) * Math.max(1, scale))
     readonly property int controlSize: 32 + (compact ? -2 : relaxed ? 2 : 0)
     readonly property int iconSize: 16
     readonly property int railWidth: 56

@@ -143,9 +143,13 @@ FocusScope {
 
     // List view's columns after Name: Settings' order and widths, a copy while one is dragged.
     property var columns: AppSettings.listColumns
+    property int nameWidth: AppSettings.listNameWidth
     Connections {
         target: AppSettings
-        function onChanged() { view.columns = Qt.binding(() => AppSettings.listColumns) }
+        function onChanged() {
+            view.columns = Qt.binding(() => AppSettings.listColumns)
+            view.nameWidth = Qt.binding(() => AppSettings.listNameWidth)
+        }
     }
     function sizeColumn(index, width, keep) {
         const copy = columns.map(column => Object.assign({}, column))
@@ -374,18 +378,28 @@ FocusScope {
         visible: view.mode === 0
         spacing: 0
 
+        // The headings, as GTK's column view: a click sorts (again turns it around), a divider at
+        // each column's edge sizes it (a double click puts it back), a drag past a few pixels moves it.
         RowLayout {
-            Layout.preferredHeight: 36
-            Layout.leftMargin: 24
+            Layout.preferredHeight: 32
+            Layout.leftMargin: 16
+            // Narrow, it gives way (Name first) rather than widen the view.
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            clip: true
             spacing: 0
-            // Name, which takes what the other columns leave (up to 600 px), then the others, in
-            // the order and widths chosen: drag a heading to move it, its edge to size it.
             Heading {
                 title: qsTr("Name")
                 sortKey: "name"
-                Layout.fillWidth: true
-                Layout.maximumWidth: 600
-                Layout.preferredWidth: 600
+                Layout.preferredWidth: view.nameWidth
+                Layout.maximumWidth: view.nameWidth
+                Layout.minimumWidth: 120
+                Divider {
+                    onSized: (width) => view.nameWidth = Math.max(120, Math.min(1200, width))
+                    onDone: AppSettings.listNameWidth = view.nameWidth
+                    onReset: AppSettings.listNameWidth = 520
+                    startWidth: view.nameWidth
+                }
             }
             Repeater {
                 id: headings
@@ -404,38 +418,13 @@ FocusScope {
                     Layout.preferredWidth: modelData.width + gap
                     Layout.maximumWidth: modelData.width + gap
                     // Moved: dropped where its middle is among the others.
-                    z: move.active ? 2 : 0
-                    transform: Translate { x: move.active ? move.translation.x : 0 }
-                    DragHandler {
-                        id: move
-                        target: null
-                        xAxis.enabled: true
-                        yAxis.enabled: false
-                        onActiveChanged: if (!active) view.moveColumn(heading.index, heading.x + heading.width / 2 + translation.x)
-                    }
-                    // Its right edge sizes it; a double click puts its width back.
-                    Item {
-                        anchors.right: parent.right
-                        anchors.rightMargin: heading.gap - 3
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: 8
-                        HoverHandler { id: edgeHover; cursorShape: Qt.SplitHCursor }
-                        Rectangle { anchors.centerIn: parent; width: 2; height: 14; radius: 1; color: Theme.textMute; visible: edgeHover.hovered || sizing.active }
-                        property int startWidth
-                        DragHandler {
-                            id: sizing
-                            target: null
-                            yAxis.enabled: false
-                            onActiveChanged: {
-                                if (active) parent.startWidth = heading.modelData.width
-                                else AppSettings.listColumns = view.columns
-                            }
-                            onTranslationChanged: if (active) view.sizeColumn(heading.index, parent.startWidth + translation.x)
-                        }
-                        TapHandler {
-                            onDoubleTapped: view.sizeColumn(heading.index, AppSettings.defaultColumnWidth(heading.key), true)
-                        }
+                    movable: true
+                    onMoved: (by) => view.moveColumn(heading.index, heading.x + heading.width / 2 + by)
+                    Divider {
+                        startWidth: heading.modelData.width + heading.gap
+                        onSized: (width) => view.sizeColumn(heading.index, width - heading.gap)
+                        onDone: AppSettings.listColumns = view.columns
+                        onReset: view.sizeColumn(heading.index, AppSettings.defaultColumnWidth(heading.key), true)
                     }
                 }
             }
@@ -464,6 +453,7 @@ FocusScope {
                 showMode: view.showMode
                 showKind: view.showKind
                 columns: view.columns
+                nameWidth: view.nameWidth
                 id: rowItem
                 editing: index >= 0 && index === view.renamingRow
                 Drag.dragType: Drag.Automatic
@@ -617,46 +607,109 @@ FocusScope {
     // A List column's heading: a click sorts by it (when it sorts), again turns it around.
     component Heading: Item {
         id: heading
+        objectName: "heading:" + sortKey
         property string title
         property string sortKey
         property bool rightAligned: false
         /// Room kept after it (Size's gap).
         property int trailing: 0
         readonly property bool sorted: view.folderModel !== null && sortKey.length > 0 && sortKey === view.folderModel.sortKey
-        implicitHeight: 24
+        /// A drag past a few pixels moves it (`moved` with how far); short of that it's a click.
+        property bool movable: false
+        signal moved(real by)
+        implicitHeight: 32
+        z: press.dragging ? 2 : 0
+        transform: Translate { x: press.dragging ? press.by : 0 }
+        Rectangle {
+            anchors.fill: parent
+            anchors.rightMargin: 4
+            radius: Theme.radius
+            color: hover.hovered && heading.sortKey.length > 0 ? Theme.hover : "transparent"
+        }
         RowLayout {
             anchors.fill: parent
-            anchors.rightMargin: heading.trailing
+            anchors.leftMargin: 8
+            anchors.rightMargin: heading.trailing + 8
             spacing: 6
             layoutDirection: heading.rightAligned ? Qt.RightToLeft : Qt.LeftToRight
             Text {
                 text: heading.title
-                color: heading.sorted ? Theme.textDim : Theme.textMute
+                color: heading.sorted || hover.hovered ? Theme.text : Theme.textDim
                 font.family: Theme.family
                 font.pointSize: Theme.tiny
                 font.weight: Font.DemiBold
             }
             Icon {
                 visible: heading.sorted
+                name: view.folderModel && view.folderModel.sortDescending ? "pan-down-symbolic" : "pan-up-symbolic"
                 path: view.folderModel && view.folderModel.sortDescending ? "m4 6 4 4 4-4" : "m4 10 4-4 4 4"
                 color: Theme.accent
-                size: 10
+                size: 12
                 strokeWidth: 2
             }
             Item { Layout.fillWidth: true }
         }
-        TapHandler {
-            enabled: heading.sortKey.length > 0
-            onTapped: view.browser.sortBy(heading.sortKey)
+        HoverHandler { id: hover; cursorShape: press.dragging ? Qt.ClosedHandCursor : heading.sortKey.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor }
+        // One handler decides on release, so a hand that wanders a little still sorts.
+        MouseArea {
+            id: press
+            property real from
+            property real by: 0
+            property bool dragging: false
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            // In the window's coordinates: the heading itself slides while it's dragged.
+            onPressed: (mouse) => { from = mapToItem(null, mouse.x, 0).x; by = 0; dragging = false }
+            onPositionChanged: (mouse) => {
+                by = mapToItem(null, mouse.x, 0).x - from
+                if (heading.movable && pressedButtons & Qt.LeftButton && Math.abs(by) > 24) dragging = true
+            }
+            onReleased: (mouse) => {
+                if (mouse.button === Qt.RightButton) columnsMenu.popup()
+                else if (dragging) heading.moved(by)
+                else if (heading.sortKey.length > 0) view.browser.sortBy(heading.sortKey)
+                dragging = false
+                by = 0
+            }
+            onCanceled: { dragging = false; by = 0 }
         }
-        TapHandler {
-            acceptedButtons: Qt.RightButton
-            onTapped: columnsMenu.popup()
+    }
+    // The edge of a List column: a divider always shown, brighter under the pointer, that sizes it.
+    component Divider: Item {
+        id: divider
+        property int startWidth
+        signal sized(int width)
+        signal done()
+        signal reset()
+        anchors.right: parent.right
+        anchors.rightMargin: -5
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 10
+        z: 3
+        Rectangle {
+            anchors.centerIn: parent
+            width: edgeHover.hovered || sizing.active ? 2 : 1
+            height: edgeHover.hovered || sizing.active ? parent.height - 8 : 14
+            radius: 1
+            color: edgeHover.hovered || sizing.active ? Theme.accent : Theme.panelEdge
         }
+        HoverHandler { id: edgeHover; cursorShape: Qt.SplitHCursor }
+        property int from
+        DragHandler {
+            id: sizing
+            target: null
+            yAxis.enabled: false
+            dragThreshold: 1
+            grabPermissions: PointerHandler.CanTakeOverFromAnything
+            onActiveChanged: active ? divider.from = divider.startWidth : divider.done()
+            onTranslationChanged: if (active) divider.sized(divider.from + translation.x)
+        }
+        TapHandler { onDoubleTapped: divider.reset() }
     }
     ContextMenu {
         id: columnsMenu
-        MenuRow { text: qsTr("Reset Columns"); onTriggered: AppSettings.resetListColumns() }
+        MenuRow { text: qsTr("Reset Columns"); iconName: "view-refresh-symbolic"; onTriggered: AppSettings.resetListColumns() }
     }
 
     // Compact List: small icons and names in columns that fill top to bottom, scrolled sideways.

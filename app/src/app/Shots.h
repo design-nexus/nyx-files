@@ -19,6 +19,8 @@ public:
     Q_INVOKABLE bool save(const QString &name);
     /// The window's object named `name` (a menu, a view), or null.
     Q_INVOKABLE QObject *find(const QString &name) const;
+    /// Mouse input as the window would get it from the compositor, at window coordinates.
+    Q_INVOKABLE void mouse(const QString &what, qreal x, qreal y, int button = Qt::LeftButton);
     /// Ends the app once the scenario is through.
     Q_INVOKABLE void done();
 
@@ -28,4 +30,5 @@ public:
 private:
     QPointer<QQuickWindow> m_window;
     QString m_folder;
+    Qt::MouseButtons m_held;
 };

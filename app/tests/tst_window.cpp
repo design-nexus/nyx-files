@@ -345,6 +345,34 @@ private slots:
         QTRY_COMPARE(tabs.current()->page(), Browser::Folder);
         field->setProperty("text", "");
 
+        // A heading sorts on a click, even one that wanders a few pixels; again turns it around.
+        const auto clickHeading = [&](const char *key, int wobble) {
+            // Repeater's headings are items, not QObject children: looked for among the items.
+            const QString name = QStringLiteral("heading:") + QLatin1String(key);
+            QQuickItem *heading = nullptr;
+            const std::function<void(QQuickItem *)> look = [&](QQuickItem *parent) {
+                for (QQuickItem *child : parent->childItems()) {
+                    if (!heading && child->objectName() == name && child->isVisible()) {
+                        heading = child;
+                    }
+                    look(child);
+                }
+            };
+            look(window->contentItem());
+            QVERIFY(heading);
+            const QPoint at = heading->mapToScene(QPointF(heading->width() / 2, heading->height() / 2)).toPoint();
+            QTest::mousePress(window, Qt::LeftButton, {}, at);
+            QTest::mouseMove(window, at + QPoint(wobble, 1));
+            QTest::mouseRelease(window, Qt::LeftButton, {}, at + QPoint(wobble, 1));
+        };
+        clickHeading("type", 4);
+        QTRY_COMPARE(folders.sortKey(), QStringLiteral("type"));
+        QVERIFY(!folders.sortDescending());
+        clickHeading("type", 0);
+        QTRY_VERIFY(folders.sortDescending());
+        clickHeading("name", 2);
+        QTRY_COMPARE(folders.sortKey(), QStringLiteral("name"));
+
         // Tiled narrow, the panel and its list stay inside the window.
         window->resize(800, 900);
         QTRY_COMPARE(window->width(), 800);

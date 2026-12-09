@@ -33,6 +33,8 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool hasFolderViews READ hasFolderViews NOTIFY changed)
     /// List view's columns after Name, in order: `[{key, width}]` (mode, size, kind, modified).
     Q_PROPERTY(QVariantList listColumns READ listColumns WRITE setListColumns NOTIFY changed)
+    /// List view's Name column, in px.
+    Q_PROPERTY(int listNameWidth READ listNameWidth WRITE setListNameWidth NOTIFY changed)
     // Search
     /// Whether typing in a folder filters it.
     Q_PROPERTY(bool typeToFilter READ typeToFilter WRITE setTypeToFilter NOTIFY changed)
@@ -131,6 +133,8 @@ public:
     void setPreviewStyle(const QString &style);
     bool showThumbnails() const;
     int previewWidth() const;
+    int listNameWidth() const;
+    void setListNameWidth(int width);
     bool autoplayMedia() const;
     void setAutoplayMedia(bool autoplay);
     double mediaVolume() const;

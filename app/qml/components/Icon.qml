@@ -18,7 +18,10 @@ Item {
     property color fill: "transparent"
     property real strokeWidth: 1.4
     property int size: Theme.iconSize
-    readonly property bool themed: name.length > 0 && themedImage.status === Image.Ready
+    // A row still loading gives no name (undefined, which a string property spells out).
+    readonly property string themeName: name === "undefined" || name.length === 0 ? ""
+                                     : (IconTheme.generation, IconTheme.has(name)) ? name : ""
+    readonly property bool themed: themeName.length > 0 && themedImage.status === Image.Ready
 
     function hex(value) {
         const part = (channel) => ("0" + Math.round(channel * 255).toString(16)).slice(-2)
@@ -33,8 +36,8 @@ Item {
         anchors.fill: parent
         visible: icon.themed
         opacity: icon.colored ? 1 : icon.color.a
-        source: icon.name.length === 0 ? ""
-              : "image://icon/" + icon.name + (icon.colored ? "" : "/" + icon.hex(icon.color))
+        source: icon.themeName.length === 0 ? ""
+              : "image://icon/" + icon.themeName + (icon.colored ? "" : "/" + icon.hex(icon.color))
                 + "?g=" + IconTheme.generation + "-" + SystemTheme.generation
         sourceSize: Qt.size(icon.size * Screen.devicePixelRatio, icon.size * Screen.devicePixelRatio)
         smooth: true

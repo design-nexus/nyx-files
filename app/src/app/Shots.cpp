@@ -4,7 +4,9 @@
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QIcon>
+#include <QGuiApplication>
 #include <QImage>
+#include <QMouseEvent>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QUrl>
@@ -33,6 +35,32 @@ bool Shots::save(const QString &name) {
 
 QObject *Shots::find(const QString &name) const {
     return m_window ? m_window->findChild<QObject *>(name) : nullptr;
+}
+
+void Shots::mouse(const QString &what, qreal x, qreal y, int button) {
+    if (!m_window) {
+        return;
+    }
+    const QPointF at(x, y);
+    const QPointF global = m_window->mapToGlobal(at);
+    const auto pressed = Qt::MouseButton(button);
+    QEvent::Type type = QEvent::MouseMove;
+    Qt::MouseButton changed = Qt::NoButton;
+    if (what == QLatin1String("press")) {
+        type = QEvent::MouseButtonPress;
+        changed = pressed;
+        m_held |= pressed;
+    } else if (what == QLatin1String("release")) {
+        type = QEvent::MouseButtonRelease;
+        changed = pressed;
+        m_held &= ~pressed;
+    } else if (what == QLatin1String("double")) {
+        type = QEvent::MouseButtonDblClick;
+        changed = pressed;
+    }
+    QMouseEvent event(type, at, at, global, changed, m_held | (type == QEvent::MouseButtonDblClick ? pressed : Qt::NoButton),
+                      Qt::NoModifier, QPointingDevice::primaryPointingDevice());
+    QGuiApplication::sendEvent(m_window, &event);
 }
 
 void Shots::done() {

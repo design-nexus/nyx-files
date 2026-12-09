@@ -36,6 +36,7 @@ Rectangle {
     required property bool hidden
     /// The columns after Name, `[{key, width}]` in order; the name takes the rest, up to 600 px.
     property var columns: AppSettings.listColumns
+    property int nameWidth: AppSettings.listNameWidth
     /// Columns that give way as the list narrows, so the name keeps its room.
     property bool showGap: true
     property bool showMode: true
@@ -63,15 +64,16 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 16
+        anchors.leftMargin: 8
         spacing: 0
 
         RowLayout {
-            Layout.fillWidth: true
-            Layout.maximumWidth: 600
-            Layout.preferredWidth: 600
-            Layout.minimumWidth: 160
-            spacing: 12
+            Layout.preferredWidth: row.nameWidth - 16
+            Layout.maximumWidth: row.nameWidth - 16
+            Layout.minimumWidth: 104
+            Layout.leftMargin: 8
+            Layout.rightMargin: 8
+            spacing: 10
             Item {
                 width: 18; height: 18
                 opacity: row.hidden ? 0.6 : 1
@@ -132,8 +134,9 @@ Rectangle {
                 Text {
                     id: label
                     anchors.left: parent.left
+                    anchors.leftMargin: 8
                     anchors.right: parent.right
-                    anchors.rightMargin: cell.gap
+                    anchors.rightMargin: cell.gap + 8
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: cell.key === "size" ? Text.AlignRight : Text.AlignLeft
                     text: cell.key === "mode" ? row.modeOctal : cell.key === "size" ? row.sizeText

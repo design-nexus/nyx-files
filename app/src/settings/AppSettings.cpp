@@ -176,8 +176,12 @@ QVariantList AppSettings::listColumns() const { return normalizedColumns(value("
 
 void AppSettings::setListColumns(const QVariantList &columns) { set("list/columns", normalizedColumns(columns)); }
 
+int AppSettings::listNameWidth() const { return qBound(120, value("list/nameWidth", 520).toInt(), 1200); }
+void AppSettings::setListNameWidth(int width) { set("list/nameWidth", qBound(120, width, 1200)); }
+
 void AppSettings::resetListColumns() {
     m_settings.remove(QStringLiteral("list/columns"));
+    m_settings.remove(QStringLiteral("list/nameWidth"));
     m_settings.sync();
     emit changed();
 }
