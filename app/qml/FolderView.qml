@@ -517,14 +517,6 @@ FocusScope {
                 onSelected: (rows, add) => view.folderModel.selectRows(rows, add)
                 onCleared: view.folderModel.clearSelection()
             }
-            Text {
-                anchors.centerIn: parent
-                visible: view.folderModel !== null && (view.folderModel.error.length > 0 || (!view.folderModel.loading && list.count === 0))
-                text: view.folderModel !== null && view.folderModel.error.length > 0 ? view.folderModel.error : qsTr("This folder is empty")
-                color: Theme.textMute
-                font.family: Theme.family
-                font.pointSize: Theme.body
-            }
         }
     }
 
@@ -1092,5 +1084,54 @@ FocusScope {
                 Text { text: action.text; color: action.danger ? Theme.danger : Theme.text; font.family: Theme.family; font.pointSize: Theme.body; font.weight: Font.DemiBold }
             }
         }
+    }
+
+    // An empty or unreadable folder says so in every view (Columns shows its own columns), and a
+    // slow one shows it's being read.
+    ColumnLayout {
+        id: emptyState
+        readonly property bool failed: view.folderModel !== null && view.folderModel.error.length > 0
+        readonly property bool empty: view.folderModel !== null && !view.folderModel.loading && view.folderModel.count === 0
+        visible: view.mode !== 2 && (failed || empty)
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 48, 420)
+        spacing: 6
+        z: 4
+        Icon {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: 4
+            size: 40
+            name: emptyState.failed ? "dialog-warning-symbolic" : "folder-symbolic"
+            path: "M2 4.5h4l1.5 1.5H14v6.5H2z"
+            color: Theme.textMute
+        }
+        Text {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: emptyState.failed ? qsTr("Can’t show this folder") : qsTr("This folder is empty")
+            color: Theme.text
+            font.family: Theme.family
+            font.pointSize: Theme.body * 1.154
+            font.weight: Font.DemiBold
+        }
+        Text {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            text: emptyState.failed ? view.folderModel.error : qsTr("Drop files here, or make a folder with Ctrl+Shift+N")
+            color: Theme.textDim
+            font.family: Theme.family
+            font.pointSize: Theme.body
+        }
+    }
+    BusyIndicator {
+        anchors.centerIn: parent
+        z: 4
+        width: 32
+        height: 32
+        running: view.folderModel !== null && view.folderModel.loading && view.folderModel.count === 0
+        visible: running && slowRead.done
+        palette.dark: Theme.accent
+        Timer { id: slowRead; property bool done: false; interval: 300; running: parent.running; onTriggered: done = true; onRunningChanged: if (!running) done = false }
     }
 }

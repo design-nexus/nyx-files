@@ -28,7 +28,8 @@ Item {
     }
 
     implicitHeight: Theme.controlSize
-    implicitWidth: row.implicitWidth
+    // No wider than the header gives it: a deep path slides its oldest crumbs out instead.
+    implicitWidth: Math.min(row.implicitWidth, 520)
 
     TapHandler { onTapped: crumbs.edit() }
 
@@ -36,6 +37,9 @@ Item {
     Item {
         anchors.fill: parent
         clip: true
+        // Drawn as one layer, so crumbs slid out are cut at the edge (a clip alone let the
+        // separators' shapes through, over the header).
+        layer.enabled: row.implicitWidth > width
         visible: !field.visible
 
         RowLayout {
