@@ -21,9 +21,10 @@ Menu {
     /// The icon its row takes as another menu's submenu.
     property string iconName
 
-    // Drawn by Files, never as the desktop's native menu (Qt's default since 6.8 where it can),
+    // Drawn inside the window by Files: not as the desktop's native menu (Qt's default since 6.8),
+    // nor as a window of its own, which the compositor may tile or decorate.
     // which would drop the strip, icons and keys.
-    popupType: Popup.Window
+    popupType: Popup.Item
     padding: 4
     overlap: 4
     // As wide as its widest row asks (Basic's Menu doesn't look).
