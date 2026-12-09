@@ -412,7 +412,10 @@ ApplicationWindow {
                     anchors.margins: 1
                     spacing: 0
 
+                    // The tabs, shown once there are two, as legacy's were (Ctrl+T or New › New Tab).
+                    Item { visible: window.tabs.count <= 1; Layout.preferredHeight: 8 }
                     RowLayout {
+                        visible: window.tabs.count > 1
                         Layout.preferredHeight: 46
                         Layout.leftMargin: 16
                         Layout.rightMargin: 16
@@ -475,6 +478,13 @@ ApplicationWindow {
                                     onFileActivated: (path) => window.openFile(path)
                                     onPathMenuRequested: (path, isFolder) => pathMenu.show(path, isFolder)
                                     onDropped: (result, target) => window.dropped(result, target)
+                                    onSelectionAction: (what) => {
+                                        const paths = window.folderModel.selectedPaths()
+                                        if (what === "copy") window.ops.copy(window.folderModel, false)
+                                        else if (what === "move") transferTo.ask(paths, true)
+                                        else if (what === "compress") compressDialog.ask(paths)
+                                        else if (what === "trash") window.ops.trash(window.folderModel)
+                                    }
                                 }
                             }
                             Rectangle { visible: window.dualPane; Layout.fillHeight: true; width: 1; color: Theme.rule }

@@ -29,6 +29,7 @@ class FolderModel : public QAbstractListModel {
     Q_PROPERTY(qint64 generation READ generation NOTIFY generationChanged)
     Q_PROPERTY(bool showHidden READ showHidden WRITE setShowHidden NOTIFY showHiddenChanged)
     Q_PROPERTY(int selectionCount READ selectionCount NOTIFY selectionChanged)
+    Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
     /// Originals an interrupted operation set aside here, by name, for the leftovers notice.
     Q_PROPERTY(QStringList leftovers READ leftovers NOTIFY leftoversChanged)
     /// Text typed over the folder: only names it matches are listed.
@@ -162,6 +163,7 @@ signals:
     void loadingChanged();
     void errorChanged();
     void generationChanged();
+    void countChanged();
     void showHiddenChanged();
     void sortChanged();
     void filterChanged();

@@ -57,7 +57,7 @@
 <context>
     <name>FolderModel</name>
     <message numerus="yes">
-        <location filename="../src/models/FolderModel.cpp" line="435"/>
+        <location filename="../src/models/FolderModel.cpp" line="439"/>
         <source>%n items</source>
         <translation>
             <numerusform>%n item</numerusform>
@@ -80,6 +80,7 @@
     <name>FolderView</name>
     <message numerus="yes">
         <location filename="../qml/FolderView.qml" line="31"/>
+        <location filename="../qml/FolderView.qml" line="553"/>
         <source>%n items</source>
         <translation>
             <numerusform>%n item</numerusform>
@@ -88,6 +89,7 @@
     </message>
     <message numerus="yes">
         <location filename="../qml/FolderView.qml" line="32"/>
+        <location filename="../qml/FolderView.qml" line="1064"/>
         <source>%n selected</source>
         <translation>
             <numerusform>%n selected</numerusform>
@@ -137,7 +139,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="647"/>
+        <location filename="../qml/Main.qml" line="657"/>
         <source>Delete %n items for good?</source>
         <translation>
             <numerusform>Delete %n item for good?</numerusform>

@@ -48,6 +48,8 @@ FocusScope {
     signal dropped(int result, string target)
     /// A right click on an item in a column other than the current folder's.
     signal pathMenuRequested(string path, bool isFolder)
+    /// Icons view's selection bar asked for `what` (copy, move, compress, trash) on the selection.
+    signal selectionAction(string what)
 
     function startRename() {
         if (folderModel.selectionCount === 1 && current.currentIndex >= 0 && folderModel.isSelected(current.currentIndex))
@@ -526,6 +528,95 @@ FocusScope {
         }
     }
 
+    // Icons view's bar, as legacy's: the folder and its count, the icon size, the order.
+    RowLayout {
+        id: iconsBar
+        visible: view.mode === 1
+        anchors.top: parent.top
+        anchors.topMargin: leftoversNotice.visible ? 52 : 0
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: 20
+        anchors.rightMargin: 12
+        height: 44
+        spacing: 8
+        Text {
+            text: view.browser ? view.browser.title : ""
+            color: Theme.text
+            font.family: Theme.family
+            font.pointSize: Theme.body * 1.077
+            font.weight: Font.DemiBold
+            elide: Text.ElideMiddle
+            Layout.maximumWidth: 360
+        }
+        Text {
+            text: view.folderModel ? qsTr("%n items", "", view.folderModel.count) : ""
+            color: Theme.textMute
+            font.family: Theme.family
+            font.pointSize: Theme.small
+        }
+        Item { Layout.fillWidth: true }
+        Icon { name: "image-x-generic-symbolic"; path: "M3.5 3h9A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3z"; size: 12; color: Theme.textMute }
+        Slider {
+            id: sizeSlider
+            Layout.preferredWidth: 110
+            from: 32
+            to: 160
+            stepSize: 8
+            value: view.browser ? view.browser.iconSize : 64
+            onMoved: if (view.browser) view.browser.iconSize = value
+            Accessible.name: qsTr("Icon size")
+            background: Rectangle {
+                x: sizeSlider.leftPadding
+                y: sizeSlider.topPadding + sizeSlider.availableHeight / 2 - height / 2
+                width: sizeSlider.availableWidth
+                height: 4
+                radius: 2
+                color: Theme.field
+                Rectangle { width: sizeSlider.visualPosition * parent.width; height: parent.height; radius: 2; color: Theme.accent }
+            }
+            handle: Rectangle {
+                x: sizeSlider.leftPadding + sizeSlider.visualPosition * (sizeSlider.availableWidth - width)
+                y: sizeSlider.topPadding + sizeSlider.availableHeight / 2 - height / 2
+                width: 14; height: 14; radius: 7
+                color: Theme.text
+                border.width: 2
+                border.color: Theme.accent
+            }
+        }
+        Icon { name: "image-x-generic-symbolic"; path: "M3.5 3h9A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3z"; size: 16; color: Theme.textMute }
+        Button {
+            id: sortButton
+            Layout.leftMargin: 8
+            iconName: view.folderModel && view.folderModel.sortDescending ? "view-sort-descending-symbolic" : "view-sort-ascending-symbolic"
+            text: !view.folderModel ? "" : view.folderModel.sortKey === "size" ? qsTr("Size") : view.folderModel.sortKey === "type" ? qsTr("Kind")
+                : view.folderModel.sortKey === "modified" ? qsTr("Modified") : qsTr("Name")
+            menu: true
+            onClicked: sortMenu.popup(sortButton, 0, sortButton.height + 4)
+        }
+    }
+    ContextMenu {
+        id: sortMenu
+        Repeater {
+            model: [{ key: "name", label: qsTr("Name") }, { key: "size", label: qsTr("Size") },
+                    { key: "type", label: qsTr("Kind") }, { key: "modified", label: qsTr("Modified") }]
+            MenuRow {
+                required property var modelData
+                text: modelData.label
+                checkable: true
+                checked: view.folderModel !== null && view.folderModel.sortKey === modelData.key
+                onTriggered: view.browser.sortExactly(modelData.key, view.folderModel.sortDescending)
+            }
+        }
+        MenuRule {}
+        MenuRow {
+            text: qsTr("Descending")
+            checkable: true
+            checked: view.folderModel !== null && view.folderModel.sortDescending
+            onTriggered: view.browser.sortExactly(view.folderModel.sortKey, !view.folderModel.sortDescending)
+        }
+    }
+
     // Icons
     GridView {
         id: grid
@@ -534,6 +625,7 @@ FocusScope {
         Accessible.name: view.folderModel ? view.folderModel.folderName : ""
         anchors.fill: parent
         anchors.margins: 12
+        anchors.topMargin: iconsBar.anchors.topMargin + iconsBar.height + 4
         visible: view.mode === 1
         clip: true
         focus: view.mode === 1
@@ -944,6 +1036,60 @@ FocusScope {
                 } else {
                     view.pathMenuRequested(folderModel.pathAt(row), folderModel.isFolder(row))
                 }
+            }
+        }
+    }
+
+    // Icons view's selection bar, floating over the bottom, as legacy's: what's selected and what
+    // to do with it.
+    Rectangle {
+        visible: view.mode === 1 && view.selectionCount > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 36
+        width: selectionRow.implicitWidth + 16
+        height: 46
+        radius: SystemTheme.radiusCard
+        color: Theme.raised
+        border.width: 1
+        border.color: Theme.panelEdge
+        z: 5
+        RowLayout {
+            id: selectionRow
+            anchors.centerIn: parent
+            spacing: 4
+            Text {
+                Layout.leftMargin: 6
+                Layout.rightMargin: 8
+                text: qsTr("%n selected", "", view.selectionCount)
+                color: Theme.text
+                font.family: Theme.family
+                font.pointSize: Theme.body
+                font.weight: Font.DemiBold
+            }
+            Rectangle { implicitWidth: 1; implicitHeight: 22; color: Theme.panelEdge }
+            SelectionButton { text: qsTr("Copy"); iconName: "edit-copy-symbolic"; onClicked: view.selectionAction("copy") }
+            SelectionButton { text: qsTr("Move to…"); iconName: "go-jump-symbolic"; onClicked: view.selectionAction("move") }
+            SelectionButton { text: qsTr("Compress"); iconName: "package-x-generic-symbolic"; onClicked: view.selectionAction("compress") }
+            SelectionButton { text: qsTr("Move to Trash"); iconName: "user-trash-symbolic"; danger: true; onClicked: view.selectionAction("trash") }
+            Rectangle { implicitWidth: 1; implicitHeight: 22; color: Theme.panelEdge }
+            IconButton { iconName: "window-close-symbolic"; iconPath: "m4 4 8 8M12 4l-8 8"; label: qsTr("Clear Selection"); onClicked: view.folderModel.clearSelection() }
+        }
+    }
+    component SelectionButton: AbstractButton {
+        id: action
+        property string iconName
+        property bool danger: false
+        implicitHeight: 32
+        implicitWidth: actionRow.implicitWidth + 20
+        background: Rectangle { radius: Theme.radius; color: action.hovered ? (action.danger ? Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.14) : Theme.hover) : "transparent" }
+        contentItem: Item {
+            RowLayout {
+                id: actionRow
+                anchors.centerIn: parent
+                spacing: 8
+                Icon { name: action.iconName; color: action.danger ? Theme.danger : Theme.textDim }
+                Text { text: action.text; color: action.danger ? Theme.danger : Theme.text; font.family: Theme.family; font.pointSize: Theme.body; font.weight: Font.DemiBold }
             }
         }
     }

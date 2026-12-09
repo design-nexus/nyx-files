@@ -115,6 +115,7 @@ void FolderModel::open(const QByteArray &path) {
     m_allSelected = false;
     m_anchor = -1;
     endResetModel();
+    emit countChanged();
     takeLeftovers(QJsonArray());
     emit folderChanged();
     emit selectionChanged();
@@ -297,6 +298,9 @@ void FolderModel::reread(qint64 generation, int count) {
     }
     if (m_count > 0) {
         emit dataChanged(index(0), index(m_count - 1));
+    }
+    if (count != old) {
+        emit countChanged();
     }
     if (newGeneration) {
         emit generationChanged();
